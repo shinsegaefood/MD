@@ -756,7 +756,7 @@ function secureCleanup(){pendingPayload=null;myPdf=null;
     const cc=document.getElementById('crop-canvas');if(cc){cc.width=1;cc.height=1}
     const g=document.getElementById('drag-ghost');if(g)g.remove();
     ['leave-popup','shrs-popup','confirm-popup','fail-popup','more-popup','crop-popup'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden')});
-  }catch(_){}reviewCtx=null;try{document.getElementById('review-popup').classList.add('hidden');document.getElementById('rv-body').innerHTML=''}catch(_){}try{stopCamStream()}catch(_){}try{document.getElementById('cam-popup').classList.add('hidden')}catch(_){}for(const m of members)for(const h of m.hospitals)for(const t of['confirm','receipt','detail']){for(const d of h.docs[t]){d.original=null;d.processed=null}h.docs[t].length=0}}
+  }catch(_){}reviewCtx=null;try{document.getElementById('review-popup').classList.add('hidden');document.getElementById('rv-body').innerHTML=''}catch(_){}try{stopCamStream()}catch(_){}try{document.getElementById('cam-popup').classList.add('hidden')}catch(_){}for(const m of members)for(const h of m.hospitals)for(const t of['confirm','receipt','detail']){for(const d of h.docs[t])freeDoc(d);h.docs[t].length=0}}
 
 function setType(type){submitType=type;document.getElementById('type-new').className='sticky-type-btn'+(type==='new'?' active-new':'');document.getElementById('type-sup').className='sticky-type-btn'+(type==='supplement'?' active-sup':'')}
 
@@ -775,16 +775,30 @@ function selectFamily(label){
   render();
 }
 function closeFamilyPopup(){document.getElementById('family-popup').classList.add('hidden')}
-function removeMember(mid){const m=members.find(x=>x.id===mid);if(m)for(const h of m.hospitals)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t]){d.original=null;d.processed=null};members=members.filter(x=>x.id!==mid);render();checkSubmit()}
+function removeMember(mid){const m=members.find(x=>x.id===mid);if(m)for(const h of m.hospitals)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t])freeDoc(d);members=members.filter(x=>x.id!==mid);render();checkSubmit()}
 function addHospital(mid){const m=members.find(x=>x.id===mid);if(m){m.hospitals.push(makeHospital());render()}}
-function removeHospital(mid,hid){const m=members.find(x=>x.id===mid);if(m&&m.hospitals.length>1){const h=m.hospitals.find(x=>x.id===hid);if(h)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t]){d.original=null;d.processed=null};m.hospitals=m.hospitals.filter(x=>x.id!==hid);render();checkSubmit()}}
+function removeHospital(mid,hid){const m=members.find(x=>x.id===mid);if(m&&m.hospitals.length>1){const h=m.hospitals.find(x=>x.id===hid);if(h)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t])freeDoc(d);m.hospitals=m.hospitals.filter(x=>x.id!==hid);render();checkSubmit()}}
 function updateHospitalName(mid,hid,val,el){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){h.name=val;if(el){const miss=hospHasDocs(h)&&!val.trim();el.classList.toggle('err',miss);el.placeholder=miss?'⚠️ 병원명을 입력해주세요 (필수)':'병원명 (예: 삼성서울병원)'}checkSubmit()}}}
 function hospHasDocs(h){return h.docs.confirm.length+h.docs.receipt.length+h.docs.detail.length>0}
 function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let toastTimer=null;
 function showToast(msg,ms){let t=document.getElementById('ms-toast');if(!t){t=document.createElement('div');t.id='ms-toast';document.body.appendChild(t)}t.innerHTML=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3500)}
 function setVisitType(mid,hid,type){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){h.visitType=type;render();checkSubmit()}}}
-function removeDoc(mid,hid,type,idx){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){const d=h.docs[type][idx];if(d){d.original=null;d.processed=null}h.docs[type].splice(idx,1);render();checkSubmit()}}}
+function removeDoc(mid,hid,type,idx){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){const d=h.docs[type][idx];if(d)freeDoc(d);h.docs[type].splice(idx,1);render();checkSubmit()}}}
+
+// ═══ 사진 보관: 긴 글자(base64) 대신 폰 메모리 안의 파일 주소(blob:)로 보관 → 메모리 1/3 이하 ═══
+// 주소는 이 화면 안에서만 유효하고, 지우거나 창을 닫으면 바로 해제됨 (폰에 저장되지 않음)
+function canvasToURL(c,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(URL.createObjectURL(b)):rej(new Error('toBlob 실패')),'image/jpeg',q||0.95))}
+function dropURL(u){if(u&&typeof u==='string'&&u.startsWith('blob:'))try{URL.revokeObjectURL(u)}catch(_){}}
+// 사진 교체: 새 주소를 넣고, 더 이상 안 쓰는 옛 주소만 해제
+function setDocImg(d,n){
+  const olds=[d.original,d.processed];
+  if('original' in n)d.original=n.original;
+  if('processed' in n)d.processed=n.processed;
+  d.ver=(d.ver||0)+1;
+  for(const u of new Set(olds))if(u!==d.original&&u!==d.processed)dropURL(u);
+}
+function freeDoc(d){if(!d)return;dropURL(d.original);if(d.processed!==d.original)dropURL(d.processed);d.original=null;d.processed=null}
 
 function applyScanEffect(canvas){const ctx=canvas.getContext('2d'),id=ctx.getImageData(0,0,canvas.width,canvas.height),d=id.data;for(let i=0;i<d.length;i+=4)for(let c=0;c<3;c++){let v=d[i+c];v=((v/255-0.5)*1.15+0.5)*255+0;d[i+c]=Math.max(0,Math.min(255,v))}ctx.putImageData(id,0,0)}
 
@@ -809,26 +823,27 @@ function rotateCanvas(src,deg){
 function processImage(file,opts){
   opts=opts||{};
   return new Promise(resolve=>{
-    const reader=new FileReader();
-    reader.onload=e=>{
-      const img=new Image();
-      img.onload=()=>{
+    {
+      const img=new Image(),src=URL.createObjectURL(file);
+      img.onerror=()=>{URL.revokeObjectURL(src);resolve(null)};
+      img.onload=async()=>{
         // 방향은 브라우저가 EXIF대로 이미 맞춰 줌. 필요하면 편집 화면에서 직접 회전.
         const MAX=2400;let w=img.width,h=img.height;
         if(w>MAX||h>MAX){const s=MAX/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
         const c=document.createElement('canvas');c.width=w;c.height=h;
         const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(src);img.removeAttribute('src');
         let blurScore=99;
         try{blurScore=sharpnessScore(c)}catch(_){}
         if(opts.sharpen){try{sharpenCanvas(c,opts.sharpen)}catch(_){}}
         applyScanEffect(c);
-        const processed=c.toDataURL('image/jpeg',0.95);
+        let processed=null;try{processed=await canvasToURL(c,0.95)}catch(_){}
         const fw=c.width,fh=c.height;c.width=0;c.height=0;
-        resolve({id:Date.now()+Math.random(),original:processed,processed,width:fw,height:fh,scanned:false,autoRot:0,blurScore,blurry:blurScore<BLUR_THRESHOLD});
+        if(!processed){resolve(null);return}
+        resolve({id:Date.now()+Math.random(),ver:0,original:processed,processed,width:fw,height:fh,scanned:false,autoRot:0,blurScore,blurry:blurScore<BLUR_THRESHOLD});
       };
-      img.src=e.target.result;
-    };
-    reader.readAsDataURL(file);
+      img.src=src;
+    }
   });
 }
 // 글자 테두리를 살짝 또렷하게 (라플라시안 언샤프, 약하게)
@@ -953,6 +968,7 @@ function retakeCurrent(){
 function closeCropEditor(){
   document.getElementById('crop-popup').classList.add('hidden');
   cropCtx.img=null;cropCtx.corners=[];
+  if(cropCtx.tmpURL){URL.revokeObjectURL(cropCtx.tmpURL);cropCtx.tmpURL=null}
   const cc=document.getElementById('crop-canvas');if(cc){cc.width=1;cc.height=1}
 }
 
@@ -973,12 +989,13 @@ function rotateCropImage(){
   tctx.translate(tmpCanvas.width,0);
   tctx.rotate(Math.PI/2);
   tctx.drawImage(cropCtx.img,0,0);
-  const newImg=new Image();
-  newImg.onload=()=>{
-    cropCtx.img=newImg;
-    resetToFull();
-  };
-  newImg.src=tmpCanvas.toDataURL('image/jpeg',0.95);
+  tmpCanvas.toBlob(bl=>{
+    tmpCanvas.width=0;tmpCanvas.height=0;if(!bl)return;
+    const u=URL.createObjectURL(bl),newImg=new Image();
+    newImg.onload=()=>{if(cropCtx.tmpURL)URL.revokeObjectURL(cropCtx.tmpURL);cropCtx.tmpURL=u;cropCtx.img=newImg;resetToFull()};
+    newImg.onerror=()=>URL.revokeObjectURL(u);
+    newImg.src=u;
+  },'image/jpeg',0.95);
 }
 
 function drawCrop(){
@@ -1128,7 +1145,7 @@ function warpQuadJS(img,c){
   octx.putImageData(O,0,0);
   return{canvas:out,w,h};
 }
-function applyCrop(){
+async function applyCrop(){
   if(!cropCtx.img){alert('이미지가 준비되지 않았습니다.');return}
   try{
     const c=cropCtx.corners;
@@ -1149,12 +1166,12 @@ function applyCrop(){
       outCanvas.getContext('2d').drawImage(cropCtx.img,minX,minY,outW,outH,0,0,outW,outH);
     }
     applyScanEffect(outCanvas);
-    const processed=outCanvas.toDataURL('image/jpeg',0.95);
+    const processed=await canvasToURL(outCanvas,0.95);
     const m=members.find(x=>x.id===cropCtx.mid);
     if(m){
       const h=m.hospitals.find(x=>x.id===cropCtx.hid);
       if(h){
-        h.docs[cropCtx.type][cropCtx.idx].processed=processed;
+        setDocImg(h.docs[cropCtx.type][cropCtx.idx],{processed});
         h.docs[cropCtx.type][cropCtx.idx].width=outW;
         h.docs[cropCtx.type][cropCtx.idx].height=outH;
         h.docs[cropCtx.type][cropCtx.idx].scanned=true;   // 수동 보정도 스캔으로 인정
@@ -1179,15 +1196,10 @@ function useOriginal(){
   const img=new Image();
   img.onload=()=>{
     cropCtx.img=img;
-    // 원본을 저장
-    const tmpCanvas=document.createElement('canvas');
-    tmpCanvas.width=img.width;tmpCanvas.height=img.height;
-    tmpCanvas.getContext('2d').drawImage(img,0,0);
-    d.processed=d.original; // 원본 그대로 (다시 압축하지 않음)
+    setDocImg(d,{processed:d.original}); // 원본 그대로 (다시 압축하지 않음)
     d.width=img.width;d.height=img.height;
     d.scanned=false;
     d.manuallyEdited=false; // 다음 편집 시 원본 기준으로 시작
-    tmpCanvas.width=0;tmpCanvas.height=0;
     closeCropEditor();render();checkSubmit();
   };
   img.src=d.original;
@@ -1248,6 +1260,7 @@ async function handleFileInput(input){
       for(let i=0;i<files.length;i++){
         pt.textContent=files.length>1?`사진 처리 중... (${i+1}/${files.length})`:'사진 처리 중...';
         const r=await processImage(files[i]);
+        if(!r){showToast('사진 한 장을 읽지 못했어요 · 다시 선택해주세요',2500);continue}
         // 세부내역서(가로 문서)를 갤러리에서 세로 사진으로 올리면 → 가로로 돌림
         // 방향: 촬영 버튼이 오른쪽인 자세(반시계로 눕힘) 기준. 틀리면 확인 화면에서 ↻
         if(type==='detail'&&lastSource==='gallery'&&r.height>r.width){try{await rotateDoc(r,270)}catch(_){}}
@@ -1403,10 +1416,14 @@ function stampBanner(imgData, memberLabel, hospitalName, docType, totalCount){
       ctx.fillRect(0,bannerH,canvas.width,sepH);
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(img,0,totalHeader,iw,ih);
-      const result=canvas.toDataURL('image/jpeg',SEND_Q);
-      canvas.width=0;canvas.height=0;
-      resolve({processed:result,width:recomp.width,height:recomp.height+totalHeader});
+      // 긴 글자로 바꾸지 않고 바로 JPEG 바이트로 (전송 때 메모리 절약)
+      canvas.toBlob(async b=>{
+        const W=canvas.width,H=canvas.height;canvas.width=0;canvas.height=0;
+        if(!b){resolve(null);return}
+        resolve({jpeg:new Uint8Array(await b.arrayBuffer()),width:W,height:H});
+      },'image/jpeg',SEND_Q);
     };
+    img.onerror=()=>resolve(null);
     img.src=imgData.processed;
   });
 }
@@ -1493,12 +1510,13 @@ function renderReview(){
 function closeReview(){reviewCtx=null;document.getElementById('review-popup').classList.add('hidden');document.getElementById('rv-body').innerHTML='';render();checkSubmit()}
 // 사진 한 장을 시계 방향 90° 회전 (원본·편집본 모두)
 function rotateDataUrl(src,deg){
-  return new Promise(res=>{const im=new Image();im.onload=()=>{const c=rotateCanvas(im,deg||90);const u=c.toDataURL('image/jpeg',0.95);const w=c.width,h=c.height;c.width=0;c.height=0;res({u,w,h})};im.onerror=()=>res(null);im.src=src});
+  return new Promise(res=>{const im=new Image();im.onload=async()=>{const c=rotateCanvas(im,deg||90);let u=null;try{u=await canvasToURL(c,0.95)}catch(_){}const w=c.width,h=c.height;c.width=0;c.height=0;res(u?{u,w,h}:null)};im.onerror=()=>res(null);im.src=src});
 }
 async function rotateDoc(d,deg){
   const r=await rotateDataUrl(d.processed,deg);if(!r)return;
-  if(d.original&&d.original!==d.processed){const o=await rotateDataUrl(d.original,deg);if(o)d.original=o.u}else d.original=r.u;
-  d.processed=r.u;d.width=r.w;d.height=r.h;
+  let orig=r.u;
+  if(d.original&&d.original!==d.processed){const o=await rotateDataUrl(d.original,deg);if(o)orig=o.u}
+  setDocImg(d,{original:orig,processed:r.u});d.width=r.w;d.height=r.h;
 }
 let rotating=false;
 async function reviewRotate(i){
@@ -1582,17 +1600,66 @@ async function openGuideCamera(){
   document.getElementById('cam-torch').classList.add('hidden');document.getElementById('cam-torch-sp').classList.remove('hidden');
   layoutGuide();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camError('이 브라우저는 앱 안 카메라를 지원하지 않습니다.');return}
+  camRestarts=[];
+  await startCamStream(true);
+}
+// ═══ 카메라 켜기 (처음 + 멈췄을 때 다시 켜기 공용) ═══
+// 아이폰 사파리는 4K로 열면 메모리가 부족해 카메라가 멈추거나 페이지가 꺼짐 → 아이폰은 1080p
+const CAM_RES=IS_IOS?{width:{ideal:1920},height:{ideal:1080}}:{width:{ideal:3840},height:{ideal:2160}};
+let camRestarts=[],camRestarting=false,camLastT=-1,camStall=0,camTimeMoves=false;
+async function startCamStream(first){
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},...CAM_RES}});
   }catch(e){
-    camError(e&&e.name==='NotAllowedError'?'카메라 권한이 거부되었습니다.<br>브라우저 설정에서 카메라를 허용하거나<br>아래 기본 카메라를 이용해주세요.':'카메라를 시작하지 못했습니다.');return;
+    if(first)camError(e&&e.name==='NotAllowedError'?'카메라 권한이 거부되었습니다.<br>브라우저 설정에서 카메라를 허용하거나<br>아래 기본 카메라를 이용해주세요.':'카메라를 시작하지 못했습니다.');
+    else camError('카메라가 계속 멈춰요.<br>아래 <b>기본 카메라로 찍기</b>를 이용해주세요.<br><small>지금까지 찍은 사진은 그대로 있어요</small>');
+    return false;
   }
-  if(document.getElementById('cam-popup').classList.contains('hidden')){stopCamStream();return}
+  if(document.getElementById('cam-popup').classList.contains('hidden')){stopCamStream();return false}
   camTrack=camStream.getVideoTracks()[0];
+  // 다른 앱·전화·권한창 등으로 카메라가 끊기면 감지
+  camTrack.addEventListener('ended',()=>{if(camStream)restartCam('ended')});
+  camTrack.addEventListener('mute',()=>setCamPaused(true));
+  camTrack.addEventListener('unmute',()=>setCamPaused(false));
   const v=document.getElementById('cam-video');v.srcObject=camStream;try{await v.play()}catch(_){}
+  camLastT=-1;camStall=0;camTimeMoves=false;setCamPaused(!!camTrack.muted);
   try{await camTrack.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}
   try{const cap=camTrack.getCapabilities&&camTrack.getCapabilities();if(cap&&cap.torch){document.getElementById('cam-torch').classList.remove('hidden');document.getElementById('cam-torch-sp').classList.add('hidden')}}catch(_){}
-  camFocusIv=setInterval(updateCamFocus,700);
+  if(camFocusIv)clearInterval(camFocusIv);
+  camFocusIv=setInterval(updateCamFocus,IS_IOS?1200:700); // 아이폰은 검사 횟수를 줄여 부담 완화
+  return true;
+}
+// 카메라가 멈췄는지: 트랙이 끊겼거나, 영상 시간이 2초 넘게 안 흐르면 멈춘 것으로 봄
+function camLive(){
+  const v=document.getElementById('cam-video');
+  return !!(camTrack&&camTrack.readyState==='live'&&!camTrack.muted&&v&&v.videoWidth&&v.readyState>=2&&!camRestarting&&camStall<2);
+}
+function setCamPaused(on){
+  const t=document.getElementById('cam-tip'),b=document.getElementById('cam-shutter');
+  if(on){if(t)t.textContent='⏳ 카메라를 다시 켜는 중... 잠시만요';if(b){b.style.opacity='.45'}}
+  else{if(b&&!camBusy)b.style.opacity='';layoutGuide()}
+}
+async function restartCam(why){
+  if(camRestarting||!camCtx)return;
+  const now=Date.now();camRestarts=camRestarts.filter(t=>now-t<20000);camRestarts.push(now);
+  console.log('카메라 다시 켜기:',why);
+  camRestarting=true;setCamPaused(true);
+  if(camFocusIv){clearInterval(camFocusIv);camFocusIv=null}
+  if(camStream){const st=camStream;camStream=null;st.getTracks().forEach(t=>t.stop())}
+  camTrack=null;const v=document.getElementById('cam-video');if(v)v.srcObject=null;
+  if(camRestarts.length>3){camRestarting=false;camError('카메라가 계속 멈춰요.<br>아래 <b>기본 카메라로 찍기</b>를 이용해주세요.<br><small>지금까지 찍은 사진은 그대로 있어요</small>');return}
+  await new Promise(r=>setTimeout(r,300));
+  const ok=await startCamStream(false);
+  camRestarting=false;if(ok)setCamPaused(false);
+}
+// 찍힌 사진이 새까만지 (카메라가 멈춘 순간 찍히면 검은 화면이 저장됨)
+function isBlackCanvas(c){
+  try{
+    const t=document.createElement('canvas');t.width=24;t.height=24;const x=t.getContext('2d');x.drawImage(c,0,0,24,24);
+    const d=x.getImageData(0,0,24,24).data;t.width=0;t.height=0;let sum=0,mx=0;
+    for(let i=0;i<d.length;i+=4){const l=d[i]*.299+d[i+1]*.587+d[i+2]*.114;sum+=l;if(l>mx)mx=l}
+    return sum/(d.length/4)<14&&mx<45;
+  }catch(_){return false}
 }
 function camError(msg){document.getElementById('cam-err-msg').innerHTML=msg;document.getElementById('cam-err').classList.remove('hidden')}
 function camFallbackNative(){const c=camCtx;closeGuideCamera(true);if(c){pendingUpload={mid:c.mid,hid:c.hid,type:c.type};lastSource='camera';document.getElementById('cameraInput').click()}}
@@ -1600,7 +1667,7 @@ function stopCamStream(){
   stopTilt();
   if(camFocusIv){clearInterval(camFocusIv);camFocusIv=null}
   if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
-  camTrack=null;camTorchOn=false;
+  camTrack=null;camTorchOn=false;camRestarting=false;
   const v=document.getElementById('cam-video');if(v)v.srcObject=null;
 }
 function layoutGuide(){
@@ -1623,7 +1690,17 @@ function layoutGuide(){
 }
 window.addEventListener('resize',()=>setTimeout(layoutGuide,120));
 function updateCamFocus(){
-  const v=document.getElementById('cam-video');if(!v||!v.videoWidth)return;
+  const v=document.getElementById('cam-video');if(!v)return;
+  // 멈춤 감시: 영상 시간이 안 흐르면 카운트 → 2번 연속(약 2초)이면 카메라 다시 켜기
+  if(camTrack&&!camRestarting){
+    if(camTrack.readyState==='ended'){restartCam('ended');return}
+    const t=v.currentTime;
+    if(camLastT>=0&&t!==camLastT)camTimeMoves=true; // 영상 시간이 흐르는 브라우저에서만 '시간 멈춤'으로 판단
+    if(camTrack.muted||!v.videoWidth||(camTimeMoves&&t===camLastT))camStall++;else camStall=0;
+    camLastT=t;
+    if(camStall>=2){setCamPaused(true);if(camStall>=(IS_IOS?3:4))restartCam('stall');return}
+  }
+  if(!v.videoWidth)return;
   try{
     const sc=Math.min(1,1000/Math.min(v.videoWidth,v.videoHeight));
     const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
@@ -1686,7 +1763,8 @@ async function capturePhotoCanvas(r){
 }
 function setShutterBusy(on){const b=document.getElementById('cam-shutter');if(b){b.style.opacity=on?'.45':'';b.disabled=!!on}const t=document.getElementById('cam-tip');if(t&&on)t.textContent='📸 저장 중... 잠시 그대로 들고 계세요'}
 async function camShoot(){
-  const v=document.getElementById('cam-video');if(camBusy||!v||!v.videoWidth||!camCtx)return;
+  const v=document.getElementById('cam-video');if(camBusy||!v||!camCtx)return;
+  if(!camLive()){showToast('카메라가 잠시 멈췄어요<br>화면이 다시 보이면 찍어주세요',2200);if(!camRestarting)restartCam('shutter');return}
   camBusy=true;
   const fl=document.getElementById('cam-flash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0'});
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
@@ -1698,6 +1776,12 @@ async function camShoot(){
   camPending=(async()=>{
     let c=await capturePhotoCanvas(r),fromPhoto=!!c;
     if(!c)c=cropToCanvas(v,v.videoWidth,v.videoHeight,r);
+    if(isBlackCanvas(c)){
+      c.width=0;c.height=0;
+      showToast('⚠ 화면이 까맣게 찍혀서 저장하지 않았어요<br>카메라가 다시 보이면 한 번 더 찍어주세요',3000);
+      if(replace)ctx.replace=replace; // 다시 찍기 대상 유지
+      restartCam('black');return false;
+    }
     if(rot){const rc=rotateCanvas(c,rot);c.width=0;c.height=0;c=rc}
     const thumb=document.createElement('canvas');const ts=120/Math.max(c.width,c.height);thumb.width=Math.round(c.width*ts);thumb.height=Math.round(c.height*ts);thumb.getContext('2d').drawImage(c,0,0,thumb.width,thumb.height);
     const li=document.getElementById('cam-last-img');li.src=thumb.toDataURL('image/jpeg',.7);li.classList.remove('hidden');thumb.width=0;
@@ -1712,14 +1796,15 @@ async function camShoot(){
       if(!h||!res)return;
       const arr=h.docs[ctx.type],at=replace?arr.indexOf(replace):-1;
       if(at>=0){
-        arr.splice(at,1,res);replace.original=null;replace.processed=null;
+        arr.splice(at,1,res);freeDoc(replace);
         if(reviewCtx){const k=reviewCtx.items.indexOf(replace);if(k>=0)reviewCtx.items[k]=res}
       }else{arr.push(res);ctx.added.push(res)}
     }).catch(e=>console.error('cam process',e));
+    return true;
   })();
-  try{await camPending}catch(e){console.error(e)}
-  camPending=null;camBusy=false;setShutterBusy(false);layoutGuide();
-  if(replace)closeGuideCamera();
+  let saved=false;try{saved=await camPending}catch(e){console.error(e)}
+  camPending=null;camBusy=false;setShutterBusy(false);if(!camRestarting)layoutGuide();
+  if(replace&&saved)closeGuideCamera();
 }
 async function closeGuideCamera(skipWait){
   if(camPending){try{await camPending}catch(_){}}
@@ -1795,6 +1880,7 @@ function dragUp(e){
 // 폰에 아무것도 저장하지 않음: 최신 업데이트 날짜로부터 7일 동안만 알림 띠·주황 점 표시
 // ▶ 업데이트할 때 맨 위에 한 줄 추가 (d: 날짜, t: 내용, b: 알림 띠 문구)
 const UPDATES=[
+  {d:'2026-12-11',t:'📷 <b>아이폰에서 카메라가 멈추거나 화면이 꺼지던 문제</b>를 고쳤어요 · 까맣게 찍힌 사진은 저장하지 않고 다시 찍도록 알려드려요',b:'아이폰 <b>카메라 멈춤 문제</b>를 고쳤어요'},
   {d:'2026-11-11',t:'▶ <b>사용방법</b> 버튼으로 움직이는 설명을 볼 수 있어요 · 병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요',b:'병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요'},
   {d:'2026-11-05',t:'⚠️ [전송]을 누르면 <b>SHRS 의료비 신청</b> 여부를 확인해요 — 이 앱은 서류 제출용이라 SHRS 신청을 따로 해야 해요',b:'이 앱은 <b>서류 제출용</b>이에요 · <b>SHRS 의료비 신청</b>도 꼭 해주세요'},
   {d:'2026-10-27',t:'📥 전송 완료 화면에서 <b>보낸 PDF를 내 폰에 저장</b>할 수 있어요 (보험 청구 등)',b:'<b>보낸 PDF</b>를 내 폰에 저장할 수 있어요'},
@@ -1854,9 +1940,11 @@ async function doSubmit(){
       for(let si=0;si<allItems.length;si++){
         txt.innerHTML='<span class="spinner-w"></span> 보정 중... ('+(si+1)+'/'+allItems.length+')';
         const item=allItems[si];
-        stampedImages.push(await stampBanner(item.img,item.memberLabel,item.hospitalName,item.docType,allItems.length));
+        const st=await stampBanner(item.img,item.memberLabel,item.hospitalName,item.docType,allItems.length);
+        if(!st)throw Object.assign(new Error('stamp'),{userMsg:'사진 '+(si+1)+'번을 읽지 못했어요. 그 사진을 지우고 다시 찍어주세요.'});
+        stampedImages.push(st);
       }
-      const pdfImages=stampedImages.map(img=>({jpeg:dataUrlToUint8(img.processed),w:img.width,h:img.height}));
+      const pdfImages=stampedImages.map(img=>({jpeg:img.jpeg,w:img.width,h:img.height}));stampedImages.length=0;
       const pdfBytes=buildPDF(pdfImages,empId,empName);
       // 이어 올리기로 사실상 제한 없음. 폰 메모리 보호용 상한(약 280MB, 300장 이상)만 둠
       if(pdfBytes.length>280*1024*1024){
@@ -1922,7 +2010,7 @@ async function doSubmit(){
   }finally{submitBusy=false}
 }
 // 내용이 바뀌지 않았으면 이미 만든 PDF를 재사용 (재전송 시 동일 접수번호 유지)
-function payloadKey(empId,empName,items){return empId+'|'+empName+'|'+submitType+'|'+items.map(i=>i.img.id+':'+i.hospitalName+':'+i.docType+':'+i.memberLabel+':'+(i.img.processed||'').length).join(',')}
+function payloadKey(empId,empName,items){return empId+'|'+empName+'|'+submitType+'|'+items.map(i=>i.img.id+':'+i.hospitalName+':'+i.docType+':'+i.memberLabel+':'+(i.img.ver||0)).join(',')}
 // 전송 크기: 약 30MB 이하는 한 번에, 그보다 크면 10MB(텍스트 기준) 조각으로
 // CHUNK(글자 수) = 10MB → 실제 7,864,320바이트 = 구글 이어 올리기 단위(256KB)의 30배. Apps Script의 CHUNK_BYTES와 반드시 같아야 함
 let SINGLE_MAX=40*1024*1024,CHUNK=10*1024*1024;
