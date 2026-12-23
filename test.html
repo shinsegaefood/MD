@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>신세계푸드 의료비 제출</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="의료비 제출">
+<meta name="theme-color" content="#0C1929">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:#F1F3F7;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#1E293B}
+input:focus{outline:none;border-color:#3B82F6!important;box-shadow:0 0 0 3px rgba(59,130,246,.12)!important}
+button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.container{max-width:480px;margin:0 auto;min-height:100vh;background:#F1F3F7}
+.hidden{display:none!important}
+.consent-wrap{padding:32px 20px;display:flex;flex-direction:column;align-items:center;min-height:100vh;justify-content:center;animation:fadeUp .5s ease}
+.consent-shield{width:72px;height:72px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;border:2px solid #BFDBFE}
+.consent-title{font-size:22px;letter-spacing:-.03em;font-weight:800;color:#0F2940;text-align:center}
+.consent-sub{font-size:13px;color:#64748B;margin-top:4px;text-align:center}
+.consent-body{background:#fff;border-radius:16px;width:100%;box-shadow:0 1px 4px rgba(0,0,0,.06);margin:12px 0;overflow:hidden}
+.consent-section{padding:14px 20px;border-bottom:1px solid #F1F5F9}
+.consent-section:last-child{border:none}
+.consent-label{font-size:11.5px;font-weight:750;color:#1D4ED8;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.consent-text{font-size:13px;color:#475569;line-height:1.6}
+.consent-btn{width:100%;padding:16px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:14px;box-shadow:0 4px 16px rgba(37,99,235,.35)}
+.hd-btns{display:flex;gap:6px;align-items:stretch;flex:1 1 100%}
+.hd-btns button{white-space:nowrap;flex:1;justify-content:center;font-size:12px;padding:8px 4px}
+.cs-how{width:100%;margin-top:10px;padding:13px;font-size:14px;font-weight:800;color:#1D4ED8;background:#fff;border:1.5px solid #BFDBFE;border-radius:14px;font-family:inherit;cursor:pointer}
+.add-btn.nudge{animation:htPulse 1s ease 4;border-color:#F97316!important;color:#C2410C!important;background:#FFF7ED!important}
+@keyframes htPulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.55)}50%{box-shadow:0 0 0 9px rgba(249,115,22,0)}}
+/* 사용방법 애니메이션 */
+.ht-sheet{background:#fff;border-radius:20px;width:94%;max-width:370px;max-height:94vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease}
+.ht-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.ht-top b{font-size:16px;color:#0F2940}
+.ht-x{width:30px;height:30px;border:none;background:#F1F5F9;border-radius:9px;font-size:14px;color:#64748B;cursor:pointer}
+.ht-phone{width:250px;height:384px;margin:0 auto;border:6px solid #0F172A;border-radius:26px;background:#F1F3F7;overflow:hidden;position:relative}
+.ht-scroll{position:relative;transition:transform .6s ease;padding-bottom:10px}
+.ht-hd{background:linear-gradient(160deg,#0C1929,#1E3A5F);color:#fff;font-size:11px;font-weight:800;padding:9px 10px}
+.ht-hd small{font-weight:500;color:rgba(255,255,255,.5);margin-left:4px;font-size:9px}
+.ht-sb{display:flex;gap:4px;padding:7px 8px;background:#fff;border-bottom:1px solid #E2E8F0}
+.ht-f{flex:1;height:24px;border:1.2px solid #E2E8F0;border-radius:6px;font-size:10px;color:#94A3B8;display:flex;align-items:center;padding:0 6px;background:#fff;transition:all .3s}
+.ht-f.fill{color:#0F2940;font-weight:700;border-color:#93C5FD}
+.ht-new{flex:none;height:24px;border-radius:6px;background:#1D4ED8;color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;padding:0 7px}
+.ht-card{margin:8px;background:#fff;border-radius:10px;padding:8px;border-left:3px solid #1D4ED8;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ht-badge{display:inline-block;font-size:9px;font-weight:800;color:#fff;background:#1D4ED8;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.ht-hosp{border:1.2px solid #E2E8F0;border-radius:8px;padding:6px;margin-bottom:6px}
+.ht-hosp.h2{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-bottom:0;border-width:0;overflow:hidden;transition:all .6s ease}
+.ht-hosp.h2.open{max-height:170px;opacity:1;padding:6px;margin-bottom:6px;border-width:1.2px;border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+.ht-types{display:flex;gap:4px;margin:5px 0}
+.ht-types span{flex:1;text-align:center;font-size:9px;font-weight:700;color:#64748B;border:1.2px solid #E2E8F0;border-radius:6px;padding:4px 0;transition:all .3s}
+.ht-types span.on{color:#1D4ED8;border-color:#1D4ED8;background:#EFF6FF}
+.ht-doc{display:flex;align-items:center;gap:4px;font-size:9.5px;color:#334155;font-weight:700;padding:4px 0;border-top:1px dashed #E2E8F0}
+.ht-doc em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:8px;padding:1px 6px;opacity:0;transform:scale(.5);transition:all .3s}
+.ht-doc em.on{opacity:1;transform:none}
+.ht-doc i{font-style:normal;font-size:8.5px;font-weight:800;color:#fff;background:#2563EB;border-radius:5px;padding:3px 6px}
+.ht-add{font-size:10px;font-weight:800;color:#1D4ED8;text-align:center;border:1.5px dashed #93C5FD;border-radius:8px;padding:7px 0;background:#EFF6FF;transition:all .3s}
+.ht-add.hot{border-color:#F97316;color:#C2410C;background:#FFF7ED;animation:htPulse 1s ease infinite}
+.ht-addm{margin:0 8px 6px;font-size:10px;font-weight:800;color:#7C3AED;text-align:center;border:1.5px dashed #C4B5FD;border-radius:8px;padding:7px 0;background:#FAF5FF;transition:all .3s}
+.ht-addm.hot{border-color:#F97316;color:#C2410C;background:#FFF7ED;animation:htPulse 1s ease infinite}
+.ht-card.m2{border-left-color:#7C3AED;max-height:0;opacity:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;overflow:hidden;transition:all .6s ease}
+.ht-card.m2.open{max-height:200px;opacity:1;margin:0 8px 8px;padding:8px;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+.ht-card.m2 .ht-badge{background:#7C3AED}
+.ht-send{margin:4px 8px 0;text-align:center;font-size:11px;font-weight:800;color:#fff;background:#CBD5E1;border-radius:9px;padding:10px 0;transition:all .3s}
+.ht-send.ready{background:linear-gradient(135deg,#1D4ED8,#2563EB)}
+.ht-done{position:absolute;inset:0;background:rgba(255,255,255,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .4s}
+.ht-done.on{opacity:1}
+.ht-done b{font-size:15px;color:#047857}
+.ht-done span{font-size:11px;color:#334155;font-weight:700}
+.ht-done u{text-decoration:none;font-size:10px;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:5px 9px;margin-top:6px}
+.ht-warn{position:absolute;inset:0;background:rgba(255,251,235,.97);display:flex;flex-direction:column;justify-content:center;gap:9px;padding:0 18px;opacity:0;pointer-events:none;transition:opacity .4s}
+.ht-warn.on{opacity:1}
+.ht-warn b{font-size:15px;color:#9A3412;text-align:center;margin-bottom:4px}
+.ht-warn span{font-size:11.5px;font-weight:700;color:#334155;background:#fff;border:1px solid #FED7AA;border-radius:9px;padding:8px 10px;line-height:1.45}
+.ht-warn u{text-decoration:none;color:#DC2626}
+.ht-warn small{font-weight:500;color:#64748B;font-size:10px}
+.ht-finger{position:absolute;left:0;top:0;font-size:26px;line-height:1;transition:transform .55s ease,opacity .3s;opacity:0;pointer-events:none;z-index:5;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.ht-finger.tap{animation:htTap .35s ease}
+@keyframes htTap{50%{scale:.78}}
+.ht-cap{margin:10px 16px 0;min-height:66px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#1E293B;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.ht-cap.key{background:#FFF7ED;border-color:#FDBA74}
+.ht-cap b{color:#1D4ED8}.ht-cap.key b{color:#C2410C}
+.ht-cap small{display:block;font-size:11.5px;color:#64748B;margin-top:2px}
+.ht-dots{display:flex;gap:5px;justify-content:center;margin-top:9px}
+.ht-dots i{width:7px;height:7px;border-radius:50%;background:#E2E8F0;transition:all .3s}
+.ht-dots i.on{background:#2563EB;width:18px;border-radius:4px}
+.ht-ctl{display:flex;gap:6px;padding:10px 16px 16px}
+.ht-ctl button{flex:1;padding:11px 0;font-size:13px;font-weight:700;color:#475569;background:#F1F5F9;border:none;border-radius:10px;font-family:inherit;cursor:pointer}
+.ht-ctl button.p{flex:1.2;color:#fff;background:#2563EB}
+.hs-box details{border:1px solid #E2E8F0;border-radius:10px;margin-bottom:6px;background:#fff}
+.hs-box summary{list-style:none;padding:10px 12px;font-size:13px;font-weight:800;color:#0F2940;cursor:pointer;display:flex;justify-content:space-between}
+.hs-box summary::-webkit-details-marker{display:none}
+.hs-box summary::after{content:'＋';color:#94A3B8}
+.hs-box details[open] summary::after{content:'－'}
+.hs-box ol{margin:0;padding:0 12px 10px 30px;font-size:12.5px;line-height:1.75;color:#334155}
+.hs-box li b{color:#0F2940}
+.cs-logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#1D4ED8,#3B82F6);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.cs-steps{display:flex;gap:6px;width:100%;margin-top:18px}
+.cs-steps div{flex:1;background:#fff;border-radius:12px;padding:10px 4px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.cs-steps b{display:block;font-size:20px;margin-bottom:4px}
+.cs-steps span{font-size:11.5px;font-weight:700;color:#334155}
+.cs-h{font-size:13px;font-weight:800;color:#0F2940;padding:14px 16px 4px}
+.cs-row{display:flex;gap:12px;padding:10px 16px;border-top:1px solid #F1F5F9;align-items:flex-start}
+.cs-h+.cs-row{border-top:none}
+.cs-k{flex:0 0 58px;font-size:12px;font-weight:700;color:#64748B;padding-top:1px}
+.cs-v{font-size:13.5px;line-height:1.55;color:#1E293B}
+.cs-v small{display:block;font-size:12px;color:#94A3B8}
+.cs-warn{width:100%;margin-bottom:16px;background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;text-align:left}
+.cs-warn b{display:block;font-size:14.5px;color:#B91C1C}
+.cs-warn span{font-size:12px;color:#7F1D1D}
+.consent-footer{font-size:11px;color:#94A3B8;margin-top:10px;text-align:center}
+.header{background:linear-gradient(160deg,#0C1929,#162D50 60%,#1E3A5F);position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(12,25,41,.35)}
+.header-inner{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,rgba(59,130,246,.5),rgba(59,130,246,.2));display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1)}
+.brand-name{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.03em}
+.brand-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px}
+.sec-badge{display:flex;align-items:center;gap:5px;color:#34D399;background:rgba(52,211,153,.1);padding:5px 10px;border-radius:20px;border:1px solid rgba(52,211,153,.2);font-size:10px;font-weight:700}
+.main{padding:12px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.02)}
+.card-title{font-size:13.5px;font-weight:750;color:#0F2940;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.title-dot{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#1D4ED8);flex-shrink:0}
+.row{display:flex;gap:10px}.field{flex:1}
+.lbl{display:block;font-size:11.5px;font-weight:650;color:#64748B;margin-bottom:5px}
+.inp{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #E8ECF1;border-radius:11px;background:#F8FAFC;color:#1E293B;font-family:inherit;transition:all .2s}
+.type-toggle{display:flex;gap:8px}
+.type-btn{flex:1;padding:12px;border:2px solid #E2E8F0;border-radius:12px;background:#F8FAFC;font-size:13px;font-weight:700;color:#64748B;text-align:center;transition:all .2s}
+.type-btn.active-new{border-color:#1D4ED8;background:#EFF6FF;color:#1D4ED8}
+.type-btn.active-sup{border-color:#7C3AED;background:#F5F3FF;color:#7C3AED}
+.member-card{background:linear-gradient(180deg,#EFF6FF,#fff 40%);border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(29,78,216,.08),0 0 0 1px rgba(29,78,216,.08);border-left:5px solid #1D4ED8;margin-bottom:14px}
+.member-card.family{background:linear-gradient(180deg,#F5F3FF,#fff 40%);border-left-color:#7C3AED;box-shadow:0 2px 8px rgba(124,58,237,.08),0 0 0 1px rgba(124,58,237,.08)}
+.member-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.member-badge{font-size:12.5px;font-weight:800;color:#fff;background:#1D4ED8;padding:4px 14px;border-radius:10px;box-shadow:0 2px 4px rgba(29,78,216,.3)}
+.member-badge.family{background:#7C3AED;box-shadow:0 2px 4px rgba(124,58,237,.3)}
+.member-del{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:none;border-radius:8px;background:#FEF2F2;color:#EF4444;font-size:16px}
+.hospital-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border:1.5px solid #CBD5E1;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.hospital-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hospital-name{flex:1;min-width:0;width:100%;padding:9px 11px;font-size:16px;border:1.5px solid #E2E8F0;border-radius:8px;background:#fff;font-family:inherit;color:#1E293B}
+.hospital-del{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:none;border-radius:8px;background:#FEF2F2;color:#EF4444;font-size:14px;flex-shrink:0}
+.doc-slots{display:flex;flex-direction:column;gap:8px}
+.doc-slot{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-radius:10px;border:2px dashed #CBD5E1;flex-wrap:wrap;transition:all .2s}
+.doc-slot.filled{background:#F0FDF4;border:1.5px solid #86EFAC;border-style:solid}
+.doc-slot.required-empty{background:#FEF2F2;border:1.5px solid #FCA5A5;border-style:solid}
+.sticky-bar{position:sticky;top:62px;z-index:90;background:linear-gradient(180deg,#fff,#F8FAFC);padding:10px 16px;box-shadow:0 4px 12px rgba(0,0,0,.06);border-bottom:1px solid #E2E8F0}
+.sticky-row{display:flex;gap:8px;align-items:center}
+.sticky-inp{flex:1;padding:8px 10px;font-size:16px;border:1.5px solid #E8ECF1;border-radius:9px;background:#fff;color:#1E293B;font-family:inherit;min-width:0}
+.sticky-type{display:flex;gap:4px;background:#F1F5F9;border-radius:9px;padding:2px}
+.sticky-type-btn{padding:7px 10px;font-size:12.5px;font-weight:700;color:#64748B;border:none;background:transparent;border-radius:7px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sticky-type-btn.active-new{background:#1D4ED8;color:#fff;box-shadow:0 1px 3px rgba(29,78,216,.3)}
+.sticky-type-btn.active-sup{background:#7C3AED;color:#fff;box-shadow:0 1px 3px rgba(124,58,237,.3)}
+.doc-icon{font-size:20px;flex-shrink:0}
+.doc-info{flex:1;min-width:0}
+.doc-label{font-size:14px;font-weight:700;color:#1E293B}
+.doc-count{font-size:12px;color:#94A3B8;margin-top:1px}
+.doc-upload-btn{padding:9px 14px;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2563EB,#3B82F6);border:none;border-radius:8px;box-shadow:0 2px 6px rgba(37,99,235,.25)}
+.doc-thumbs{display:flex;gap:4px;width:100%;margin-top:6px;margin-left:36px;flex-wrap:wrap}
+.doc-thumb{width:44px;height:44px;border-radius:6px;overflow:hidden;position:relative;border:1px solid #E2E8F0}
+.doc-thumb img{width:100%;height:100%;object-fit:cover}
+.doc-thumb-del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#EF4444;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;cursor:pointer;font-weight:700;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.doc-thumb-blur{position:absolute;top:-3px;left:-3px;background:#DC2626;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:6px;border:1.5px solid #fff;line-height:1.2;pointer-events:none}
+.doc-thumb.blurry img{outline:2px solid #DC2626;outline-offset:-2px}
+.hospital-name.err{border-color:#DC2626!important;background:#FEF2F2!important}
+.hospital-name.err::placeholder{color:#DC2626}
+#ms-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(15,23,42,.94);color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:12px;z-index:400;max-width:88%;text-align:center;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.chk-row{display:flex;gap:4px;margin-top:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chk-row::-webkit-scrollbar{display:none}
+.chk{flex:none;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid;white-space:nowrap;cursor:pointer;font-family:inherit;line-height:1.4}
+.chk.ok{color:#047857;background:#ECFDF5;border-color:#A7F3D0}
+.chk.bad{color:#B91C1C;background:#FEF2F2;border-color:#FECACA}
+.chk.wait{color:#94A3B8;background:#F8FAFC;border-color:#E2E8F0}
+.hospital-card.flash{animation:hcFlash 1.2s ease}
+@keyframes hcFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px #F87171}}
+.doc-thumb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.doc-thumb img{-webkit-user-drag:none;pointer-events:none}
+.doc-thumb.dragging{opacity:.25}
+.doc-thumb.drop-target{outline:3px solid #2563EB;outline-offset:1px}
+#drag-ghost{position:fixed;width:60px;height:60px;border-radius:8px;overflow:hidden;z-index:500;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.35);border:2px solid #2563EB;transform:translate(-50%,-70%)}
+#drag-ghost img{width:100%;height:100%;object-fit:cover}
+#cam-popup{position:fixed;inset:0;z-index:300;background:#000;overflow:hidden}
+#cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam-guide{position:absolute;border:2.5px solid rgba(255,255,255,.95);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.42);pointer-events:none;transition:all .2s}
+#cam-guide i{position:absolute;width:26px;height:26px;border:5px solid #34D399}
+#cam-guide i:nth-child(1){top:-5px;left:-5px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+#cam-guide i:nth-child(2){top:-5px;right:-5px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+#cam-guide i:nth-child(3){bottom:-5px;left:-5px;border-right:0;border-top:0;border-bottom-left-radius:8px}
+#cam-guide i:nth-child(4){bottom:-5px;right:-5px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+#cam-top{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0));color:#fff}
+#cam-bottom{position:absolute;left:0;right:0;bottom:0;height:120px;display:flex;align-items:center;justify-content:space-around;background:rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
+@media (orientation:landscape){#cam-top{right:110px;height:48px}#cam-bottom{left:auto;top:0;width:110px;height:auto;flex-direction:column}}
+.cam-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;font-family:inherit;cursor:pointer}
+#cam-shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.45);background-clip:padding-box;cursor:pointer;flex:none}
+#cam-shutter:active{transform:scale(.92)}
+#cam-last{width:52px;height:52px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.7);position:relative;background:#222;flex:none}
+#cam-last img{width:100%;height:100%;object-fit:cover}
+#cam-count{position:absolute;top:-8px;right:-8px;background:#2563EB;color:#fff;font-size:11px;font-weight:800;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
+#cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#cam-focus{font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;background:rgba(0,0,0,.45)}
+#cam-mode{position:absolute;left:50%;transform:translateX(-50%);display:flex;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px;gap:2px;z-index:2}
+#cam-mode button{border:none;background:transparent;color:#CBD5E1;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;font-family:inherit;cursor:pointer}
+#cam-mode button.on{background:#fff;color:#0F172A}
+.cam-mark{position:absolute;top:-5px;bottom:-5px;width:8px;background:#34D399;border-radius:4px;box-shadow:0 0 12px rgba(52,211,153,.9)}
+.cam-mark span{position:absolute;top:50%;white-space:nowrap;color:#fff;font-size:13px;font-weight:800;background:#059669;padding:5px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cam-mark.r{right:-6px}.cam-mark.r span{left:30px;transform:translate(-50%,-50%) rotate(90deg)}
+.cam-mark.l{left:-6px}.cam-mark.l span{left:-22px;transform:translate(-50%,-50%) rotate(-90deg)}
+#cam-tip{position:absolute;left:50%;transform:translateX(-50%);color:#fff;font-size:12.5px;font-weight:600;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
+#cam-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:24px;background:#0C1929}
+#review-popup{position:fixed;inset:0;z-index:190;background:#F1F5F9;display:flex;flex-direction:column}
+#rv-head{background:#0C1929;color:#fff;padding:14px 16px 12px;text-align:center}
+#rv-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.rv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:10px}
+.rv-card{min-height:max-content;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.08);border:2px solid transparent}
+.rv-card.blurry{border-color:#DC2626}
+.rv-img{position:relative;aspect-ratio:3/4;background:#1E293B;cursor:pointer}
+.rv-img img{width:100%;height:100%;object-fit:contain;display:block}
+.rv-no{position:absolute;top:6px;left:6px;background:rgba(15,23,42,.75);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:10px}
+.rv-blur{position:absolute;left:0;right:0;bottom:0;background:rgba(220,38,38,.92);color:#fff;font-size:11px;font-weight:700;padding:5px 6px;text-align:center}
+.rv-edited{position:absolute;top:6px;right:6px;background:#3B82F6;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:8px}
+.rv-btns{display:flex;border-top:1px solid #F1F5F9}
+.rv-btns button{flex:1;padding:7px 0 6px;font-size:11.5px;line-height:1.25;font-weight:700;background:#fff;border:none;font-family:inherit;cursor:pointer;color:#334155}
+.rv-btns button+button{border-left:1px solid #F1F5F9}
+.rv-btns .rv-del{color:#DC2626}
+#rv-foot{background:#fff;border-top:1px solid #E2E8F0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.gd-hb{display:flex;align-items:center;gap:5px;color:#fff;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.15);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;position:relative}
+.gd-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#F97316;border:2px solid #162D50}
+#upd-banner{background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:9px 10px 9px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9A3412;line-height:1.4}
+#upd-banner b{color:#7C2D12}
+#upd-banner .more{margin-left:auto;background:#EA580C;color:#fff;border:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#upd-banner .x{background:none;border:none;color:#C2410C;font-size:16px;cursor:pointer;padding:2px 4px}
+#guide-popup{position:fixed;inset:0;z-index:210;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}
+.gd-sheet{background:#fff;width:100%;max-width:520px;height:86vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;animation:fadeUp .25s ease}
+.gd-head{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.gd-head h3{margin:0;font-size:17px;color:#0F172A}
+.gd-close{background:#F1F5F9;border:none;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+.gd-tabs{display:flex;gap:4px;margin:12px 16px 0;background:#F1F5F9;border-radius:10px;padding:3px}
+.gd-tab{flex:1;border:none;background:transparent;padding:10px 0;font-size:14px;font-weight:700;color:#64748B;border-radius:8px;cursor:pointer;font-family:inherit}
+.gd-tab.on{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.gd-new{font-size:9.5px;background:#F97316;color:#fff;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.gd-pane{flex:1;margin-top:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:none}
+.gd-pane.on{display:block}
+.gd-pane details{border:1px solid #E2E8F0;border-radius:12px;margin-bottom:8px;background:#fff}
+.gd-pane summary{list-style:none;padding:13px 14px;font-weight:800;font-size:14.5px;cursor:pointer;display:flex;justify-content:space-between;color:#0F172A}
+.gd-pane summary::-webkit-details-marker{display:none}
+.gd-pane summary::after{content:'＋';color:#94A3B8}
+.gd-pane details[open] summary::after{content:'－'}
+.gd-pane ul{margin:0;padding:0 14px 12px 30px;font-size:13.5px;line-height:1.7;color:#334155}
+.gd-pane li b{color:#0F172A}
+.gd-note{font-size:12px;color:#64748B;background:#F8FAFC;border-radius:10px;padding:10px 12px;margin-top:6px;line-height:1.55}
+.gd-up{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F1F5F9}
+.gd-up .d{flex:0 0 48px;font-size:12.5px;font-weight:800;color:#2563EB;padding-top:2px}
+.gd-up .t{font-size:14px;line-height:1.55;color:#334155}
+.gd-up .t b{color:#0F172A}
+.gd-up .nw{display:block;font-size:9px;color:#fff;background:#F97316;border-radius:5px;text-align:center;margin-top:4px;width:30px}
+.cf-h{border:1px solid #E2E8F0;border-radius:10px;padding:9px 11px;margin-bottom:7px;text-align:left}
+.doc-thumb-warn{position:absolute;bottom:-3px;left:-3px;background:#F59E0B;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:6px;border:1.5px solid #fff;line-height:1.2;pointer-events:none}
+.doc-thumb-scanned{position:absolute;bottom:-3px;left:-3px;background:#10B981;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:6px;border:1.5px solid #fff;line-height:1.2;pointer-events:none}
+.nb{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13px;border-radius:7px;cursor:pointer;font-family:inherit;padding:0}
+.nb:active{background:#2563EB}
+.doc-thumb-edit{position:absolute;bottom:-3px;right:-3px;background:#3B82F6;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:6px;border:1.5px solid #fff;line-height:1.2;pointer-events:none}
+.add-btn{width:100%;padding:12px;border:2px dashed #93C5FD;border-radius:12px;background:#EFF6FF;font-size:14.5px;font-weight:800;color:#1D4ED8;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-member-btn{border-color:#DDD6FE;color:#7C3AED;background:#FAFAFF}
+.submit{width:100%;padding:16px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB 50%,#3B82F6);border:none;border-radius:14px;box-shadow:0 4px 16px rgba(37,99,235,.35);display:flex;align-items:center;justify-content:center;gap:10px}
+.submit:disabled{background:#CBD5E1;box-shadow:none;cursor:not-allowed}
+.sec-info{background:#F0FDF4;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;border:1px solid #BBF7D0}
+.sec-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#166534;font-weight:500}
+.footer{text-align:center;font-size:10.5px;color:#A0AEC0;padding:6px 0 0;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.spinner-w{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;display:inline-block}
+.guide-card{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:16px;padding:16px}
+.step{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#475569;line-height:1.6}
+.sn{min-width:20px;height:20px;border-radius:50%;background:#3B82F6;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.warn-bar{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;animation:slideDown .3s ease}
+.warn-txt{font-size:12px;color:#991B1B;line-height:1.5}
+.proc{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#FFF7ED;border-radius:10px;font-size:12.5px;font-weight:600;color:#C2410C;margin-top:8px}
+.spinner{width:16px;height:16px;border:2.5px solid #FDBA74;border-top-color:#C2410C;border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="consent-screen" class="consent-wrap">
+    <div class="cs-logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+    <div class="consent-title">의료비 서류 제출</div>
+    <div class="consent-sub">신세계푸드 · 등기 대신 폰으로 바로 제출해요</div>
+    <div class="cs-steps">
+      <div><b>📷</b><span>서류 촬영</span></div>
+      <div><b>📄</b><span>PDF 자동 변환</span></div>
+      <div><b>📨</b><span>담당자에게 전송</span></div>
+    </div>
+    <div class="consent-body">
+      <div class="cs-h">🔒 개인정보 수집·이용 동의</div>
+      <div class="cs-row"><div class="cs-k">수집 항목</div><div class="cs-v">사번, 이름, 의료비 서류 사진<small>서류 안의 생년월일·주소·병명 포함</small></div></div>
+      <div class="cs-row"><div class="cs-k">목적</div><div class="cs-v">의료비 복리후생 정산</div></div>
+      <div class="cs-row"><div class="cs-k">처리</div><div class="cs-v"><b style="color:#047857">폰에 저장하지 않아요</b><small>폰 안에서 PDF로 만들어 암호화 전송 · 창을 닫으면 모두 지워져요</small></div></div>
+      <div class="cs-row"><div class="cs-k">거부 시</div><div class="cs-v">기존처럼 등기로 제출할 수 있어요</div></div>
+    </div>
+    <div class="cs-warn"><div style="font-size:24px">✋</div><div><b>주민번호 뒷자리는 가리고 찍어주세요</b><span>포스트잇이나 손가락으로 가린 뒤 촬영</span></div></div>
+    <button class="consent-btn" onclick="showPrivacyAlert()">동의하고 시작하기</button>
+    <button class="cs-how" onclick="openHowto()">▶ 사용방법 먼저 보기 (30초)</button>
+    <div class="consent-footer">동의는 이번 접속에만 쓰이고 저장되지 않아요</div>
+  </div>
+
+  <div id="main-screen" class="hidden">
+    <div class="header"><div class="header-inner">
+      <div class="brand"><div class="brand-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="brand-name">신세계푸드</div><div class="brand-sub">의료비 제출 시스템</div></div></div>
+      <div class="hd-btns">
+      <button class="gd-hb" onclick="openGuide('guide')">📋 <span>의료비 안내</span></button>
+      <button class="gd-hb" onclick="openGuide('update')">🆕 <span>업데이트 내역</span><span id="gd-dot" class="gd-dot hidden"></span></button>
+      <button class="gd-hb" onclick="openHowto()">▶ <span>사용방법</span></button>
+      </div>
+    </div></div>
+
+    <div class="sticky-bar">
+      <div class="sticky-row">
+        <input class="sticky-inp" type="text" inputmode="numeric" id="empId" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="6" placeholder="사번 6자리" style="max-width:104px;">
+        <input class="sticky-inp" type="text" id="empName" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름" style="max-width:80px;">
+        <div class="sticky-type">
+          <button class="sticky-type-btn active-new" id="type-new" onclick="setType('new')">🆕 신규서류</button>
+          <button class="sticky-type-btn" id="type-sup" onclick="setType('supplement')">📎 누락서류</button>
+        </div>
+      </div>
+      <div id="check-chips" class="chk-row"></div>
+    </div>
+
+    <div class="main">
+      <div id="upd-banner" class="hidden">🆕 <span id="upd-banner-text"></span>
+        <button class="more" onclick="openGuide('update')">자세히</button>
+        <button class="x" onclick="document.getElementById('upd-banner').classList.add('hidden')" aria-label="알림 닫기">✕</button>
+      </div>
+      <div id="timeout-warn" class="warn-bar hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="warn-txt"><b>1분 후 자동 초기화됩니다</b> — 화면을 터치하면 30분 연장됩니다.</div></div>
+
+      <div id="members-area"></div>
+      <div id="usage-tip" class="hidden" style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:10px 14px;font-size:11px;color:#9A3412;line-height:1.5;">
+        📱 <b>참고:</b> 브라우저를 닫지만 마세요. 폰 잠금이나 앱 전환은 괜찮습니다.
+      </div>
+      <button class="add-btn add-member-btn" onclick="addMember()">+ 가족 추가 (배우자, 자녀 등)</button>
+      <div id="total-count" class="hidden" style="text-align:center;font-size:12px;color:#64748B;padding:4px 0;">총 첨부: <span id="total-num">0</span></div>
+      <div id="proc-bar" class="proc hidden"><div class="spinner"></div><span id="proc-text">사진 처리 중...</span></div>
+
+      <button class="submit" id="submit-btn" disabled onclick="handleSubmit()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span id="submit-text">PDF 변환 및 전송</span>
+      </button>
+
+      <div class="footer" style="padding-top:14px;">🔒 안전한 HTTPS 암호화 전송 · 쿠키 미사용<br><span style="margin-top:4px;display:inline-block;">자세한 안내는 상단 <b>사용방법</b> 버튼을 눌러주세요</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- POPUPS -->
+<div id="crop-popup" class="overlay hidden" style="padding:0;align-items:stretch;flex-direction:column;background:rgba(0,0,0,.92);">
+  <div style="background:#0C1929;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;">
+    <button onclick="closeCropEditor();afterEditPrompt()" style="background:none;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;padding:4px 8px;">✕ 취소</button>
+    <div style="text-align:center"><div style="font-size:14px;font-weight:700;">방향·영역 확인</div><div id="rot-hint" style="font-size:10.5px;color:#FCD34D;margin-top:2px">옆으로 누웠으면 90° 회전을 눌러주세요</div></div>
+    <button onclick="applyCrop()" style="background:#10B981;border:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;padding:6px 14px;border-radius:8px;font-family:inherit;">적용 ✓</button>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:10px 46px;">
+    <canvas id="crop-canvas" style="max-width:100%;max-height:100%;touch-action:none;"></canvas>
+  </div>
+  <div id="nudge-bar" style="background:#0F2036;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:10px;">
+    <span id="nudge-label" style="font-size:11.5px;color:rgba(255,255,255,.55);min-width:110px;">모서리를 눌러 선택하세요</span>
+    <div style="display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,30px);gap:3px;">
+      <div></div>
+      <button onclick="nudge(0,-1)" class="nb">▲</button>
+      <div></div>
+      <button onclick="nudge(-1,0)" class="nb">◀</button>
+      <button onclick="nudge(0,1)" class="nb">▼</button>
+      <button onclick="nudge(1,0)" class="nb">▶</button>
+    </div>
+  </div>
+  <div style="background:#162D50;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <button onclick="retakeCurrent()" style="background:#DC2626;border:none;color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:10px 14px;border-radius:8px;font-family:inherit;">📷 다시 찍기</button>
+    <button onclick="rotateCropImage()" style="background:#2563EB;border:none;color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:10px 18px;border-radius:8px;font-family:inherit;box-shadow:0 2px 8px rgba(37,99,235,.4)">↻ 90° 회전</button>
+    <button onclick="resetToFull()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:600;cursor:pointer;padding:8px 14px;border-radius:8px;font-family:inherit;">⛶ 전체 영역</button>
+    <button onclick="useOriginal()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:600;cursor:pointer;padding:8px 14px;border-radius:8px;font-family:inherit;">↺ 처음으로</button>
+  </div>
+  <div style="background:#0C1929;padding:8px 16px;color:rgba(255,255,255,.5);font-size:11px;text-align:center;">모서리를 눌러 선택한 뒤 드래그하거나 화살표로 조정</div>
+</div>
+
+<div id="source-popup" class="overlay hidden" onclick="closeSourcePicker()">
+  <div style="background:#fff;border-radius:20px;width:90%;max-width:320px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;" onclick="event.stopPropagation()">
+    <div style="padding:18px 20px;border-bottom:1px solid #F1F5F9;text-align:center;">
+      <div style="font-size:15px;font-weight:800;color:#0F2940;">첨부 방법 선택</div>
+      <div id="shoot-tip" class="hidden" style="margin-top:8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:8px 12px;font-size:11.5px;color:#1E40AF;line-height:1.5;text-align:left;">📱 <b>세부내역서는 가로 문서입니다.</b><br>폰을 옆으로 눕혀서 화면 가득 찍어주세요.</div>
+    </div>
+    <div style="padding:14px 20px;display:flex;flex-direction:column;gap:8px;">
+      <button onclick="pickSource('guide')" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;font-size:14px;font-weight:700;color:#047857;background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:12px;font-family:inherit;text-align:left;">
+        <span style="font-size:22px;">📷</span><div><div>카메라로 촬영</div><div style="font-size:11px;color:#94A3B8;font-weight:500;margin-top:2px;">안내선에 맞춰 · 여러 장 연속 촬영</div></div>
+      </button>
+      <button onclick="pickSource('gallery')" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;font-size:14px;font-weight:700;color:#7C3AED;background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:12px;font-family:inherit;text-align:left;">
+        <span style="font-size:22px;">📁</span><div><div>갤러리에서 선택</div><div style="font-size:11px;color:#94A3B8;font-weight:500;margin-top:2px;">여러 장 선택 가능</div></div>
+      </button>
+    </div>
+    <div style="padding:0 20px 18px;"><button onclick="closeSourcePicker()" style="width:100%;padding:12px;font-size:14px;font-weight:700;color:#64748B;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">취소</button></div>
+  </div>
+</div>
+
+
+<div id="family-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:20px;width:90%;max-width:340px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="padding:18px 20px;border-bottom:1px solid #F1F5F9;text-align:center;">
+      <div style="font-size:16px;font-weight:800;color:#0F2940;">👨‍👩‍👧‍👦 가족 추가</div>
+      <div style="font-size:11.5px;color:#94A3B8;margin-top:4px;">추가할 가족을 선택하세요</div>
+    </div>
+    <div id="family-options" style="padding:14px 20px;display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="padding:0 20px 18px;"><button onclick="closeFamilyPopup()" style="width:100%;padding:12px;font-size:14px;font-weight:700;color:#64748B;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">취소</button></div>
+  </div>
+</div>
+
+<div id="order-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:20px;width:92%;max-width:380px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);padding:18px 20px;text-align:center;border-bottom:1px solid #BFDBFE;">
+      <div style="font-size:17px;font-weight:800;color:#1E3A5F;">📋 업로드 순서 안내</div>
+      <div style="font-size:11.5px;color:#64748B;margin-top:4px;">각 병원별로 아래 순서대로 촬영해주세요</div>
+      <div style="font-size:11px;color:#DC2626;font-weight:600;margin-top:6px;background:#FEF2F2;padding:4px 12px;border-radius:8px;display:inline-block;">⚠️ 순서가 맞지 않으면 정산 처리가 지연됩니다</div>
+    </div>
+    <div style="padding:18px 20px;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:16px;">
+        <div style="flex:1;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:8px 6px;text-align:center;"><div style="font-size:18px;margin-bottom:3px;">📄</div><div style="font-size:11px;font-weight:700;color:#1E40AF;">진단서/</div><div style="font-size:11px;font-weight:700;color:#1E40AF;">진료확인서</div></div>
+        <div style="color:#94A3B8;font-size:20px;font-weight:700;">→</div>
+        <div style="flex:1;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:8px 6px;text-align:center;"><div style="font-size:18px;margin-bottom:3px;">🧾</div><div style="font-size:11px;font-weight:700;color:#1E40AF;">영수증</div><div style="font-size:9.5px;color:#0F766E;font-weight:700;margin-top:1px;">약제비 포함</div></div>
+        <div style="color:#94A3B8;font-size:20px;font-weight:700;">→</div>
+        <div style="flex:1;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:8px 6px;text-align:center;"><div style="font-size:18px;margin-bottom:3px;">📑</div><div style="font-size:11px;font-weight:700;color:#1E40AF;">세부내역서</div></div>
+      </div>
+      <div style="font-size:11px;color:#64748B;text-align:center;margin-bottom:16px;line-height:1.6;">병원이 여러 곳이면 <b>"+ 병원 추가"</b><br>가족이 있으면 <b>"+ 가족 추가"</b> 버튼 이용</div>
+      <button onclick="closeOrderPopup()" style="width:100%;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;box-shadow:0 4px 12px rgba(37,99,235,.3);">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="review-popup" class="hidden">
+  <div id="rv-head">
+    <div id="rv-title" style="font-size:16px;font-weight:800;"></div>
+    <button onclick="reviewRotateAll()" style="margin-top:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;font-family:inherit;cursor:pointer;">↻ 모두 90° 회전</button>
+    <div style="font-size:11.5px;color:#CBD5E1;margin-top:3px;">흐리거나 배경이 많이 보이면 고쳐주세요 · 사진을 누르면 크게 수정</div>
+  </div>
+  <div id="rv-body"></div>
+  <div id="rv-foot">
+    <button onclick="reviewMore()" style="flex:1;padding:13px;font-size:14px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;font-family:inherit;">📷 더 찍기</button>
+    <button onclick="closeReview()" style="flex:1.5;padding:13px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#059669,#10B981);border:none;border-radius:12px;font-family:inherit;box-shadow:0 4px 12px rgba(16,185,129,.3);">이대로 첨부 ✓</button>
+  </div>
+</div>
+
+<div id="cam-popup" class="hidden">
+  <video id="cam-video" playsinline muted autoplay></video>
+  <div id="cam-guide"><i></i><i></i><i></i><i></i><div id="cam-mark" class="cam-mark r hidden"><span>▼ 서류 윗변을 이 선에 맞춰주세요 ▼</span></div></div>
+  <div id="cam-mode"><button id="cam-mode-p" onclick="setDocMode('portrait')">세로 문서</button><button id="cam-mode-l" onclick="setDocMode('landscape')">가로 문서</button></div>
+  <div id="cam-tip"></div>
+  <div id="cam-flash"></div>
+  <div id="cam-top">
+    <button class="cam-btn" onclick="closeGuideCamera()">✕</button>
+    <div style="text-align:center;"><div id="cam-title" style="font-size:14px;font-weight:800;"></div><div id="cam-focus" class="hidden" style="margin-top:3px;display:inline-block;"></div></div>
+    <button class="cam-btn hidden" id="cam-torch" onclick="toggleTorch()">🔦</button><span id="cam-torch-sp" style="width:42px"></span>
+  </div>
+  <div id="cam-bottom">
+    <div id="cam-last"><img id="cam-last-img" class="hidden"><div id="cam-count" class="hidden">0</div></div>
+    <button id="cam-shutter" onclick="camShoot()" aria-label="촬영"></button>
+    <button class="cam-btn" id="cam-done" onclick="closeGuideCamera()" style="background:#10B981;border-color:#10B981;">완료</button>
+  </div>
+  <div id="cam-err" class="hidden">
+    <div style="font-size:40px;">📷</div>
+    <div style="font-size:15px;font-weight:800;">카메라를 열 수 없습니다</div>
+    <div id="cam-err-msg" style="font-size:12.5px;color:#CBD5E1;line-height:1.6;"></div>
+    <button onclick="camFallbackNative()" style="padding:13px 22px;font-size:14px;font-weight:800;color:#fff;background:#2563EB;border:none;border-radius:12px;font-family:inherit;">기본 카메라로 찍기</button>
+    <button onclick="closeGuideCamera()" style="padding:10px 22px;font-size:13px;font-weight:700;color:#CBD5E1;background:none;border:1px solid #475569;border-radius:12px;font-family:inherit;">닫기</button>
+  </div>
+</div>
+
+<div id="more-popup" class="overlay hidden" style="align-items:flex-end;padding:0">
+  <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:fadeUp .25s ease;text-align:center;">
+    <div id="more-title" style="font-size:15px;font-weight:800;color:#065F46;margin-bottom:4px;"></div>
+    <div id="more-sub" style="font-size:13px;color:#475569;margin-bottom:14px;"></div>
+    <button onclick="moreShoot()" style="width:100%;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;margin-bottom:8px;">📷 한 장 더 찍기</button>
+    <button onclick="closeMorePrompt()" style="width:100%;padding:12px;font-size:14px;font-weight:700;color:#475569;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">다 찍었어요</button>
+  </div>
+</div>
+
+<div id="howto-popup" class="overlay hidden" onclick="if(event.target===this)closeHowto()">
+  <div class="ht-sheet">
+    <div class="ht-top"><b>▶ 사용방법</b><button class="ht-x" onclick="closeHowto()" aria-label="닫기">✕</button></div>
+    <div class="gd-tabs" style="margin:0 16px 12px">
+      <button class="gd-tab" id="ht-t-app" onclick="howtoTab('app')">① 앱 사용법</button>
+      <button class="gd-tab" id="ht-t-home" onclick="howtoTab('home')">② 홈 화면 추가법</button>
+    </div>
+    <div id="ht-p-home" class="hidden" style="padding:0 16px 18px">
+      <div style="font-size:12.5px;color:#64748B;margin-bottom:10px;line-height:1.5;">홈 화면에 추가해두면 다음부터 <b style="color:#0F2940">아이콘만 누르면</b> 바로 열려요</div>
+      <div class="hs-box">
+        <details id="hs-chrome"><summary>크롬</summary><ol>
+          <li>오른쪽 위 <b>⋮</b> (점 3개) 누르기</li>
+          <li><b>설치 및 바로가기 만들기</b> 누르기</li>
+          <li><b>[바로가기 만들기]</b> 누르기</li></ol></details>
+        <details id="hs-ios"><summary>아이폰 (사파리)</summary><ol>
+          <li><b>공유</b> 버튼(네모에서 위로 나가는 화살표) 누르기<br>안 보이면 <b>⋯</b>를 먼저 누르기</li>
+          <li>목록을 내려 <b>홈 화면에 추가</b> 누르기</li>
+          <li>오른쪽 위 <b>추가</b> 누르기</li></ol></details>
+        <div style="font-size:11px;color:#9A3412;background:#FFF7ED;border-radius:8px;padding:8px 10px;margin-top:6px;line-height:1.5;">카카오톡에서 연 화면에서는 안 돼요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러주세요.</div>
+      </div>
+    </div>
+    <div id="ht-p-app">
+    <div class="ht-phone" id="ht-phone">
+      <div class="ht-scroll" id="ht-scroll">
+        <div class="ht-hd">신세계푸드<small>의료비 제출</small></div>
+        <div class="ht-sb"><span class="ht-f" id="ht-id">사번</span><span class="ht-f" id="ht-nm">이름</span><span class="ht-new">신규서류</span></div>
+        <div class="ht-card">
+          <div class="ht-badge">본인</div>
+          <div class="ht-hosp">
+            <div class="ht-f" id="ht-h1">🏥 병원명</div>
+            <div class="ht-types"><span id="ht-t1">🆕 최초신청</span><span>🔁 재진</span></div>
+            <div class="ht-doc">📄 진단서<em>1장</em><i id="ht-b1">📷 첨부</i></div>
+            <div class="ht-doc">🧾 영수증<em>2장</em><i>📷 첨부</i></div>
+            <div class="ht-doc">📑 세부내역서<em>3장</em><i>📷 첨부</i></div>
+          </div>
+          <div class="ht-hosp h2" id="ht-hosp2">
+            <div class="ht-f" id="ht-h2">🏥 병원명</div>
+            <div class="ht-types"><span>🆕 최초신청</span><span id="ht-t2">🔁 재진</span></div>
+            <div class="ht-doc">📄 진단서<em>-</em><i>📷 첨부</i></div>
+            <div class="ht-doc">🧾 영수증<em>1장</em><i id="ht-b2">📷 첨부</i></div>
+            <div class="ht-doc">📑 세부내역서<em>2장</em><i>📷 첨부</i></div>
+          </div>
+          <div class="ht-add" id="ht-add">+ 병원 추가</div>
+        </div>
+        <div class="ht-card m2" id="ht-m2">
+          <div class="ht-badge">배우자</div>
+          <div class="ht-hosp" style="margin-bottom:0">
+            <div class="ht-f" id="ht-h3">🏥 병원명</div>
+            <div class="ht-types"><span id="ht-t3">🆕 최초신청</span><span>🔁 재진</span></div>
+            <div class="ht-doc">📄 진단서<em>1장</em><i>📷 첨부</i></div>
+            <div class="ht-doc">🧾 영수증<em>1장</em><i>📷 첨부</i></div>
+            <div class="ht-doc">📑 세부내역서<em>1장</em><i>📷 첨부</i></div>
+          </div>
+        </div>
+        <div class="ht-addm" id="ht-addm">+ 가족 추가 (배우자, 자녀 등)</div>
+        <div class="ht-send" id="ht-send">PDF 변환 및 전송</div>
+      </div>
+      <div class="ht-done" id="ht-done"><div style="font-size:34px">✅</div><b>전송 완료</b><span>본인 병원 2곳 + 배우자 → PDF 1개</span><u>SHRS 의료비 신청도 잊지 마세요</u></div>
+      <div class="ht-warn" id="ht-warn"><b>⚠️ 작성하는 동안</b>
+        <span>🚫 <u>창(브라우저)을 닫지 마세요</u><br><small>폰에 저장하지 않아 닫으면 사라져요</small></span>
+        <span>✅ 화면이 잠깐 꺼져도 괜찮아요</span>
+        <span>✅ 다른 앱을 잠깐 봐도 괜찮아요</span>
+        <span>⏱ 30분 동안 안 쓰면 자동으로 지워져요</span></div>
+      <div class="ht-finger" id="ht-finger">👆</div>
+    </div>
+    <div class="ht-cap" id="ht-cap"></div>
+    <div class="ht-dots" id="ht-dots"></div>
+    <div class="ht-ctl">
+      <button onclick="howtoGo(-1)">◀ 이전</button>
+      <button id="ht-pause" onclick="howtoPause()">⏸ 멈춤</button>
+      <button class="p" onclick="howtoGo(1)">다음 ▶</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div id="resend-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:18px;width:90%;max-width:360px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="padding:22px 22px 4px;text-align:center;">
+      <div style="font-size:30px;line-height:1;">📨</div>
+      <div style="font-size:17px;font-weight:800;color:#1E293B;margin-top:10px;">방금 서류를 보내셨어요</div>
+      <div style="font-size:13.5px;color:#475569;line-height:1.65;margin-top:8px;">병원이 여러 곳이면 나눠 보내지 말고<br><b style="color:#C2410C">[+ 병원 추가]로 한 번에</b> 보내주세요.</div>
+      <div style="margin-top:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font-size:12px;color:#64748B;line-height:1.55;">빠뜨린 서류를 더 보내는 거라면<br>위에서 <b style="color:#0F2940">[누락서류]</b>를 선택해주세요</div>
+    </div>
+    <div style="padding:16px;"><button onclick="closeResend()" style="width:100%;padding:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;">확인했어요</button></div>
+  </div>
+</div>
+
+<div id="del-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:18px;width:90%;max-width:360px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="padding:22px 22px 6px;text-align:center;">
+      <div style="font-size:30px;line-height:1;">🗑</div>
+      <div style="font-size:17px;font-weight:800;color:#1E293B;margin-top:10px;word-break:break-all;">'<span id="del-name"></span>' 칸을 지울까요?</div>
+      <div style="font-size:13.5px;color:#475569;line-height:1.6;margin-top:8px;">첨부한 사진 <b id="del-count" style="color:#DC2626">0장</b>도 함께 지워지고<br>되돌릴 수 없어요.</div>
+    </div>
+    <div style="padding:16px;display:flex;gap:8px;">
+      <button onclick="closeDel(false)" style="flex:1.5;padding:13px;font-size:14px;font-weight:700;color:#475569;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">그대로 두기</button>
+      <button onclick="closeDel(true)" style="flex:1;padding:13px;font-size:14px;font-weight:800;color:#fff;background:#DC2626;border:none;border-radius:12px;font-family:inherit;">지우기</button>
+    </div>
+  </div>
+</div>
+
+<div id="leave-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:18px;width:90%;max-width:360px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="padding:22px 22px 6px;text-align:center;">
+      <div style="font-size:30px;line-height:1;">⚠️</div>
+      <div style="font-size:17px;font-weight:800;color:#1E293B;margin-top:10px;">나가면 작성한 내용이 지워져요</div>
+      <div style="font-size:13.5px;color:#475569;line-height:1.6;margin-top:8px;">찍은 사진 <b id="leave-count" style="color:#DC2626">0장</b>이 모두 사라져요.<br>개인정보 보호를 위해 폰에 저장하지 않기 때문이에요.</div>
+    </div>
+    <div style="padding:16px;display:flex;gap:8px;">
+      <button onclick="leaveNow()" style="flex:1;padding:13px;font-size:14px;font-weight:700;color:#475569;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">나가기</button>
+      <button onclick="closeLeave()" style="flex:1.5;padding:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;">계속 작성하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="shrs-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:18px;width:92%;max-width:380px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="background:#FFF7ED;padding:18px 20px 14px;text-align:center;border-bottom:1px solid #FED7AA;">
+      <div style="font-size:30px;line-height:1;">⚠️</div>
+      <div style="font-size:17px;font-weight:800;color:#9A3412;margin-top:8px;">SHRS 의료비 신청, 하셨나요?</div>
+    </div>
+    <div style="padding:16px 20px 2px;font-size:13.5px;color:#334155;line-height:1.65;">
+      이 앱은 <b>서류만 보내는 곳</b>이에요.<br>
+      <b style="color:#DC2626;">SHRS에서 의료비 신청(결재상신)을 따로 해야</b> 지원금이 처리돼요.
+      <div style="margin-top:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#475569;">
+        📍 SHRS › 나의복리후생 › <b>의료비신청</b> → 결재상신
+      </div>
+      <div style="margin-top:10px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:10px 12px;">
+        <div style="font-size:13px;font-weight:800;color:#9A3412;">🏥 다른 병원 서류도 있나요?</div>
+        <div style="font-size:12px;color:#7C2D12;margin-top:2px;">나눠 보내지 말고 한 번에 보내주세요</div>
+        <button onclick="closeShrs();nudgeAddHospital()" style="margin-top:8px;width:100%;padding:9px;font-size:13px;font-weight:800;color:#C2410C;background:#fff;border:1.5px solid #FDBA74;border-radius:9px;font-family:inherit;">+ 병원 추가하러 가기</button>
+      </div>
+    </div>
+    <div style="padding:14px 16px 16px;display:flex;gap:8px;">
+      <button id="shrs-next" onclick="closeShrs();showSubmitSummary()" style="flex:1.4;padding:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;">확인했어요</button>
+    </div>
+    <div style="padding:0 16px 14px;font-size:11px;color:#94A3B8;text-align:center;">서류를 보낸 뒤에 SHRS에서 신청해도 괜찮아요</div>
+  </div>
+</div>
+
+<div id="confirm-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:18px;width:92%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="padding:16px 20px;border-bottom:1px solid #F1F5F9;text-align:center;"><div style="font-size:16px;font-weight:800;color:#0F2940;">보내기 전에 확인해주세요</div><div id="cf-who" style="font-size:12px;color:#64748B;margin-top:3px;"></div></div>
+    <div id="cf-body" style="padding:12px 16px;overflow-y:auto;flex:1;"></div>
+    <div style="padding:12px 16px;border-top:1px solid #F1F5F9;display:flex;gap:8px;">
+      <button onclick="closeSubmitConfirm()" style="flex:1;padding:13px;font-size:14px;font-weight:700;color:#475569;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">수정하기</button>
+      <button onclick="closeSubmitConfirm();doSubmit()" style="flex:1.4;padding:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;box-shadow:0 4px 12px rgba(37,99,235,.3);">이대로 보내기</button>
+    </div>
+  </div>
+</div>
+
+<div id="guide-popup" class="hidden" onclick="if(event.target===this)closeGuide()">
+  <div class="gd-sheet">
+    <div class="gd-head"><h3 id="gd-title">📋 의료비 안내</h3><button class="gd-close" onclick="closeGuide()" aria-label="닫기">✕</button></div>
+    <div class="gd-pane" id="gd-p-guide">
+      <details open><summary>① 신청 방법</summary><ul>
+        <li>SHRS › 나의복리후생 › <b>의료비신청</b> 결재상신 후 서류 제출</li>
+        <li>결재선: 본인 → 파트장(있을 시) → 팀장</li>
+        <li>병원 2곳 이상: '입력' 버튼으로 <b>병원별 입력 후 1건으로 상신</b></li>
+        <li>규정 원문: 블라썸 › 혜택 › 복리후생제도 › 5. 의료비 지원 (꼭 읽어주세요)</li></ul></details>
+      <details><summary>② 인정 기간</summary><ul>
+        <li>신청일로부터 <b>40일 이내</b> 진료분</li>
+        <li>예) 신청일 1/10 → 12/1 ~ 1/10 내역 인정</li></ul></details>
+      <details><summary>③ 제출 서류</summary><ul>
+        <li>진단서 또는 진료확인서 (<b>진단명·진단코드 필수</b>)</li>
+        <li>진료비 영수증 또는 납입확인서(약제비 청구 시 처방전·약봉투)</li>
+        <li>진료비 세부내역서</li>
+        <li>비급여 물리치료(체외충격파·도수치료 등)는 <b>세부내역서 필수</b></li>
+        <li>같은 병원에서 같은 질병으로 계속 치료 중이면 진단서는 <b>최초 1회만</b></li></ul></details>
+      <details><summary>④ 지원 기준</summary><ul>
+        <li>진단서만 인정: 비급여 물리치료(횟수 초과한 도수치료·체외충격파는 지원불가), 수면장애, 피부과, 성형외과, 정신과(세부내역 필수)</li>
+        <li>MRI·CT: 진단서 <b>최종진단</b> 체크 필수 (임상적 추정 ✕)</li>
+        <li>한의원: 비급여 치료·한약 제외</li>
+        <li>치과: 보철료 등 비급여 제외</li>        
+        <li>자녀: 피부양자만 가능 (최초 신청 시 건강보험증 사본)</li>
+        <li>입원료: 1일 최대 5만원</li></ul></details>
+      <details><summary>⑤ 등기·직접 제출</summary><ul>
+        <li>서울시 성동구 성수일로56 백영성수센터 7층 인사관리팀</li>
+        <li>직접 제출: 7층 남자 화장실 쪽 서류함</li>
+        <li>순서: 날짜·병원별로 <b>진단서 → 영수증(전체) → 세부내역서(전체)</b></li></ul></details>
+      <div class="gd-note">항목을 누르면 펼쳐지고 접혀요</div>
+    </div>
+    <div class="gd-pane" id="gd-p-update"></div>
+  </div>
+</div>
+
+<div id="storage-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:20px;width:90%;max-width:340px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;text-align:center;">
+    <div style="background:#FFF7ED;padding:22px 24px 16px;font-size:44px;">📦</div>
+    <div style="padding:18px 22px 22px;">
+      <div style="font-size:18px;font-weight:800;color:#9A3412;margin-bottom:10px;">지금은 접수를 받을 수 없어요</div>
+      <div style="font-size:14px;color:#475569;line-height:1.65;margin-bottom:14px;">담당자 <b>저장 공간이 가득 찼습니다.</b><br>잠시 후(다음 날) 다시 시도하시거나<br><b>등기로 제출</b>해 주세요.</div>
+      <div style="font-size:12.5px;color:#64748B;background:#F8FAFC;border-radius:10px;padding:9px 10px;margin-bottom:16px;line-height:1.5;">첨부한 사진은 그대로 남아 있어요.<br>문의: 인사관리팀</div>
+      <button onclick="document.getElementById('storage-popup').classList.add('hidden')" style="width:100%;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#EA580C,#F97316);border:none;border-radius:12px;font-family:inherit;">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="fail-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:20px;width:90%;max-width:340px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;text-align:center;">
+    <div style="background:#FEF2F2;padding:22px 24px 16px;font-size:44px;">⚠️</div>
+    <div style="padding:18px 22px 22px;">
+      <div style="font-size:18px;font-weight:800;color:#991B1B;margin-bottom:8px;">전송을 확인하지 못했습니다</div>
+      <div style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:6px;">첨부한 사진은 <b>그대로 남아 있습니다.</b><br>인터넷 연결을 확인한 뒤 다시 보내주세요.</div>
+      <div id="fail-detail" style="font-size:11px;color:#94A3B8;margin-bottom:16px;"></div>
+      <button onclick="retrySubmit()" style="width:100%;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;margin-bottom:8px;">다시 보내기</button>
+      <button onclick="document.getElementById('fail-popup').classList.add('hidden')" style="width:100%;padding:12px;font-size:13px;font-weight:700;color:#64748B;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">닫기 (나중에 다시 시도)</button>
+      <div style="font-size:10.5px;color:#94A3B8;margin-top:10px;line-height:1.5;">계속 실패하면 담당자에게 문의해주세요</div>
+    </div>
+  </div>
+</div>
+
+<div id="complete-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:20px;width:90%;max-width:340px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .4s ease;text-align:center;">
+    <div style="background:linear-gradient(180deg,#F0FDF4,#DCFCE7);padding:28px 24px 20px;"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <div style="padding:20px 24px 28px;">
+      <div style="font-size:20px;font-weight:800;color:#065F46;margin-bottom:8px;">전송 완료!</div>
+      <div style="font-size:14px;color:#047857;font-weight:600;margin-bottom:4px;"><span id="complete-name"></span>님의</div>
+      <div style="font-size:14px;color:#047857;margin-bottom:16px;">서류가 정상적으로 전송되었습니다.</div>
+      <div style="background:#F8FAFC;border:1.5px dashed #94A3B8;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+        <div style="font-size:11px;color:#64748B;font-weight:700;">접수번호</div>
+        <div id="complete-receipt" style="font-size:24px;font-weight:900;color:#0F2940;letter-spacing:2px;font-family:ui-monospace,Menlo,monospace;">-</div>
+      </div>
+      <div style="font-size:11.5px;color:#64748B;margin-bottom:12px;line-height:1.5;">📸 이 화면을 <b>캡처</b>해 두시면<br>문의 시 빠르게 확인할 수 있어요</div>
+      <button onclick="saveMyPdf()" style="width:100%;padding:12px;font-size:14px;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;font-family:inherit;margin-bottom:4px;">📥 보낸 PDF 내 폰에 저장</button>
+      <div style="font-size:10.5px;color:#94A3B8;margin-bottom:14px;line-height:1.5;">보험 청구 등에 쓸 수 있어요<br><b>본인 휴대폰에서만</b> 저장하세요 · [확인]을 누르면 앱에서 지워져요</div>
+      <button onclick="closeCompletePopup()" style="width:100%;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#059669,#10B981);border:none;border-radius:12px;font-family:inherit;box-shadow:0 4px 12px rgba(16,185,129,.3);">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="privacy-popup" class="overlay hidden" onclick="closePrivacyAlert()">
+  <div style="background:#fff;border-radius:18px;width:90%;max-width:360px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;" onclick="event.stopPropagation()">
+    <div style="background:#FEF2F2;padding:20px 24px;text-align:center;border-bottom:1px solid #FECACA;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    <div style="padding:24px;text-align:center;">
+      <div style="font-size:17px;font-weight:800;color:#1E293B;margin-bottom:12px;">주민번호 뒷자리 가림 안내</div>
+      <div style="font-size:14px;color:#475569;line-height:1.7;margin-bottom:8px;">서류 촬영 시<br><span style="font-size:16px;font-weight:800;color:#DC2626;">주민번호 뒷자리는 반드시 가려서</span><br>촬영해주세요.</div>
+      <div style="font-size:12px;color:#94A3B8;margin-bottom:20px;">(포스트잇, 손가락 등으로 가린 후 촬영)</div>
+      <button onclick="confirmPrivacyAlert()" style="width:100%;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;box-shadow:0 4px 12px rgba(37,99,235,.3);">확인했습니다</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+
+<script>
+const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycby4kliXeZngzS5tiNeExt9sZyVyVQeXN5PMbCDhYIscnc4Kl6SSKK5r3oZxFkwMX3e6/exec";
+const SESSION_TIMEOUT_MS=30*60*1000;
+let pendingPayload=null,submitBusy=false,myPdf=null; // myPdf: 완료 화면에서 본인 폰에 저장할 PDF (확인 누르면 즉시 삭제)
+let submitType='new',members=[],idC=1,sessionTimer=null,warningTimer=null,pendingUpload=null;
+let wakeLock=null;
+
+// ═══ 화면 켜짐 유지 (Wake Lock) ═══
+async function requestWakeLock(){
+  if('wakeLock' in navigator){
+    try{
+      wakeLock=await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release',()=>{wakeLock=null});
+    }catch(e){console.log('Wake lock unavailable:',e)}
+  }
+}
+function releaseWakeLock(){
+  if(wakeLock){try{wakeLock.release()}catch(_){}wakeLock=null}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&!wakeLock){
+    if(document.getElementById('main-screen')&&!document.getElementById('main-screen').classList.contains('hidden')){
+      requestWakeLock();
+    }
+  }
+});
+
+function makeHospital(){return{id:idC++,name:'',visitType:null,docs:{confirm:[],receipt:[],detail:[]}}}
+function initState(){members=[{id:idC++,label:'본인',isFamily:false,hospitals:[makeHospital()]}];setType('new')}
+
+function showScreen(id){['consent-screen','main-screen'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id))}
+function showPrivacyAlert(){document.getElementById('privacy-popup').classList.remove('hidden')}
+function closePrivacyAlert(){document.getElementById('privacy-popup').classList.add('hidden')}
+function confirmPrivacyAlert(){closePrivacyAlert();agreeAndStart();setTimeout(()=>document.getElementById('order-popup').classList.remove('hidden'),300)}
+function closeOrderPopup(){document.getElementById('order-popup').classList.add('hidden')}
+function closeCompletePopup(){document.getElementById('complete-popup').classList.add('hidden');secureCleanup();releaseWakeLock();initState();document.getElementById('empId').value='';document.getElementById('empName').value='';document.getElementById('submit-text').textContent='PDF 변환 및 전송';checkSubmit()}
+
+function agreeAndStart(){showScreen('main-screen');syncHeaderHeight();armBackGuard();initState();checkServerStatus();renderUpdates();resetTimer();requestWakeLock();['mousedown','touchstart','keydown','scroll'].forEach(e=>window.addEventListener(e,resetTimer))}
+function resetTimer(){document.getElementById('timeout-warn').classList.add('hidden');if(warningTimer)clearTimeout(warningTimer);if(sessionTimer)clearTimeout(sessionTimer);warningTimer=setTimeout(()=>document.getElementById('timeout-warn').classList.remove('hidden'),SESSION_TIMEOUT_MS-60000);sessionTimer=setTimeout(()=>{if(submitBusy){resetTimer();return} // 전송 중에는 지우지 않고 연장
+  secureCleanup();releaseWakeLock();initState();showScreen('consent-screen')},SESSION_TIMEOUT_MS)}
+function secureCleanup(){pendingPayload=null;myPdf=null;
+  try{const li=document.getElementById('cam-last-img');if(li)li.removeAttribute('src');
+    ['cf-body','cf-who'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=''});
+    const cc=document.getElementById('crop-canvas');if(cc){cc.width=1;cc.height=1}
+    const g=document.getElementById('drag-ghost');if(g)g.remove();
+    delAction=null;['del-popup','leave-popup','shrs-popup','confirm-popup','fail-popup','more-popup','crop-popup'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden')});
+  }catch(_){}reviewCtx=null;try{document.getElementById('review-popup').classList.add('hidden');document.getElementById('rv-body').innerHTML=''}catch(_){}try{stopCamStream()}catch(_){}try{document.getElementById('cam-popup').classList.add('hidden')}catch(_){}for(const m of members)for(const h of m.hospitals)for(const t of['confirm','receipt','detail']){for(const d of h.docs[t])freeDoc(d);h.docs[t].length=0}}
+
+function setType(type){submitType=type;document.getElementById('type-new').className='sticky-type-btn'+(type==='new'?' active-new':'');document.getElementById('type-sup').className='sticky-type-btn'+(type==='supplement'?' active-sup':'');render();checkSubmit()}
+
+function addMember(){
+  const allLabels=['배우자','자녀1','자녀2','자녀3','자녀4','자녀5'];
+  const used=new Set(members.map(m=>m.label));
+  const available=allLabels.filter(l=>!used.has(l));
+  if(available.length===0){alert('추가 가능한 가족이 없습니다.');return}
+  const opts=document.getElementById('family-options');
+  opts.innerHTML=available.map(l=>`<button onclick="selectFamily('${l}')" style="width:100%;padding:14px;font-size:14px;font-weight:700;color:#5B21B6;background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:12px;font-family:inherit;text-align:center;">${l}</button>`).join('');
+  document.getElementById('family-popup').classList.remove('hidden');
+}
+function selectFamily(label){
+  document.getElementById('family-popup').classList.add('hidden');
+  members.push({id:idC++,label:label,isFamily:true,hospitals:[makeHospital()]});
+  render();
+}
+function closeFamilyPopup(){document.getElementById('family-popup').classList.add('hidden')}
+// ═══ 사진이 들어 있는 가족·병원을 지울 때는 한 번 물어봄 ═══
+let delAction=null;
+const hospCount=h=>h.docs.confirm.length+h.docs.receipt.length+h.docs.detail.length;
+function askDelete(name,n,fn){
+  if(!n){fn();return}
+  delAction=fn;document.getElementById('del-name').textContent=name;document.getElementById('del-count').textContent=n+'장';
+  document.getElementById('del-popup').classList.remove('hidden');
+}
+function closeDel(yes){document.getElementById('del-popup').classList.add('hidden');const f=delAction;delAction=null;if(yes&&f)f()}
+function askRemoveMember(mid){const m=members.find(x=>x.id===mid);if(m)askDelete(m.label,m.hospitals.reduce((a,h)=>a+hospCount(h),0),()=>removeMember(mid))}
+function askRemoveHospital(mid,hid){const m=members.find(x=>x.id===mid),h=m&&m.hospitals.find(x=>x.id===hid);if(h)askDelete(h.name.trim()||'이 병원',hospCount(h),()=>removeHospital(mid,hid))}
+function removeMember(mid){const m=members.find(x=>x.id===mid);if(m)for(const h of m.hospitals)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t])freeDoc(d);members=members.filter(x=>x.id!==mid);render();checkSubmit()}
+function addHospital(mid){const m=members.find(x=>x.id===mid);if(m){m.hospitals.push(makeHospital());render()}}
+function removeHospital(mid,hid){const m=members.find(x=>x.id===mid);if(m&&m.hospitals.length>1){const h=m.hospitals.find(x=>x.id===hid);if(h)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t])freeDoc(d);m.hospitals=m.hospitals.filter(x=>x.id!==hid);render();checkSubmit()}}
+function updateHospitalName(mid,hid,val,el){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){h.name=val;if(el){const miss=hospHasDocs(h)&&!val.trim();el.classList.toggle('err',miss);el.placeholder=miss?'⚠️ 병원명을 입력해주세요 (필수)':'병원명 (예: 삼성서울병원)'}checkSubmit()}}}
+function hospHasDocs(h){return h.docs.confirm.length+h.docs.receipt.length+h.docs.detail.length>0}
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let toastTimer=null;
+function showToast(msg,ms){let t=document.getElementById('ms-toast');if(!t){t=document.createElement('div');t.id='ms-toast';document.body.appendChild(t)}t.innerHTML=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),ms||3500)}
+function setVisitType(mid,hid,type){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){h.visitType=type;render();checkSubmit()}}}
+function removeDoc(mid,hid,type,idx){const m=members.find(x=>x.id===mid);if(m){const h=m.hospitals.find(x=>x.id===hid);if(h){const d=h.docs[type][idx];if(d)freeDoc(d);h.docs[type].splice(idx,1);render();checkSubmit()}}}
+
+// ═══ 사진 보관: 긴 글자(base64) 대신 폰 메모리 안의 파일 주소(blob:)로 보관 → 메모리 1/3 이하 ═══
+// 주소는 이 화면 안에서만 유효하고, 지우거나 창을 닫으면 바로 해제됨 (폰에 저장되지 않음)
+function canvasToURL(c,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(URL.createObjectURL(b)):rej(new Error('toBlob 실패')),'image/jpeg',q||0.95))}
+function dropURL(u){if(u&&typeof u==='string'&&u.startsWith('blob:'))try{URL.revokeObjectURL(u)}catch(_){}}
+// 사진 교체: 새 주소를 넣고, 더 이상 안 쓰는 옛 주소만 해제
+function setDocImg(d,n){
+  const olds=[d.original,d.processed];
+  if('original' in n)d.original=n.original;
+  if('processed' in n)d.processed=n.processed;
+  d.ver=(d.ver||0)+1;
+  for(const u of new Set(olds))if(u!==d.original&&u!==d.processed)dropURL(u);
+}
+function freeDoc(d){if(!d)return;dropURL(d.original);if(d.processed!==d.original)dropURL(d.processed);d.original=null;d.processed=null}
+
+// ═══ 그림자 보정: 종이 바탕의 밝기 지도를 만들어 어두운 곳만 밝게 (글자·도장 색은 유지) ═══
+function flattenShadow(canvas){
+  const W=canvas.width,H=canvas.height,sc=Math.min(1,300/Math.max(W,H));
+  const w=Math.max(2,Math.round(W*sc)),h=Math.max(2,Math.round(H*sc));
+  const t=document.createElement('canvas');t.width=w;t.height=h;
+  const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(canvas,0,0,w,h);
+  const td=tx.getImageData(0,0,w,h).data;t.width=0;t.height=0;
+  let g=new Float32Array(w*h);
+  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=td[j]*.299+td[j+1]*.587+td[j+2]*.114;
+  // 가로·세로로 한 번씩: max=글자를 지우고 바탕만 남김, 평균=부드럽게
+  const pass=(src,r,horiz,isMax)=>{
+    const o=new Float32Array(src.length);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      let m=0,n=0;const p=horiz?x:y,L=horiz?w:h;
+      for(let k=Math.max(0,p-r);k<=Math.min(L-1,p+r);k++){const v=horiz?src[y*w+k]:src[k*w+x];if(isMax){if(v>m)m=v}else{m+=v;n++}}
+      o[y*w+x]=isMax?m:m/n;
+    }
+    return o;
+  };
+  g=pass(pass(g,5,true,true),5,false,true);
+  for(let k=0;k<2;k++)g=pass(pass(g,5,true,false),5,false,false);
+  // 밝히기 배율: 바탕을 245까지, 최대 2.2배 (이미 밝은 곳은 그대로)
+  for(let i=0;i<g.length;i++)g[i]=Math.max(1,Math.min(2.2,245/Math.max(1,g[i])));
+  const x0=new Int32Array(W),fx=new Float32Array(W);
+  for(let x=0;x<W;x++){const u=Math.max(0,Math.min(w-1.001,(x+.5)*w/W-.5));x0[x]=u|0;fx[x]=u-x0[x]}
+  const ctx=canvas.getContext('2d'),BAND=256; // 띠로 나눠 처리 → 메모리 절약
+  for(let by=0;by<H;by+=BAND){
+    const bh=Math.min(BAND,H-by),id=ctx.getImageData(0,by,W,bh),d=id.data;
+    for(let y=0,i=0;y<bh;y++){
+      const v=Math.max(0,Math.min(h-1.001,(by+y+.5)*h/H-.5)),yy=v|0,fy=v-yy,r0=yy*w,r1=r0+w;
+      for(let x=0;x<W;x++,i+=4){
+        const a=x0[x],f=fx[x];
+        const k=(g[r0+a]*(1-f)+g[r0+a+1]*f)*(1-fy)+(g[r1+a]*(1-f)+g[r1+a+1]*f)*fy;
+        // 흰색 기준으로 살짝 진하게 → 연한 글씨도 날아가지 않음
+        d[i]=255-(255-Math.min(255,d[i]*k))*1.12;
+        d[i+1]=255-(255-Math.min(255,d[i+1]*k))*1.12;
+        d[i+2]=255-(255-Math.min(255,d[i+2]*k))*1.12;
+      }
+    }
+    ctx.putImageData(id,0,by);
+  }
+}
+// 보정: 선명하게 → 그림자 펴기. 실패해도 사진은 그대로 사용
+function enhanceCanvas(c,sharpen){
+  if(sharpen){try{sharpenCanvas(c,sharpen)}catch(_){}}
+  try{flattenShadow(c)}catch(e){console.log('그림자 보정 실패:',e)}
+}
+// 안내선 위치(0~1 비율)를 사진과 함께 회전
+function rotRect(r,deg){
+  if(!r||!deg)return r||null;
+  if(deg===90)return{x:1-r.y-r.h,y:r.x,w:r.h,h:r.w};
+  if(deg===270)return{x:r.y,y:1-r.x-r.w,w:r.h,h:r.w};
+  return{x:1-r.x-r.w,y:1-r.y-r.h,w:r.w,h:r.h};
+}
+function cutRect(src,W,H,r){
+  const x=r?Math.round(r.x*W):0,y=r?Math.round(r.y*H):0,w=r?Math.round(r.w*W):W,h=r?Math.round(r.h*H):H;
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);return c;
+}
+
+/* ═══ 방향 판별 ═══ */
+
+
+
+
+function rotateCanvas(src,deg){
+  if(!deg)return src;
+  const c=document.createElement('canvas');
+  const swap=(deg===90||deg===270);
+  c.width=swap?src.height:src.width;
+  c.height=swap?src.width:src.height;
+  const x=c.getContext('2d');
+  x.translate(c.width/2,c.height/2);
+  x.rotate(deg*Math.PI/180);
+  x.drawImage(src,-src.width/2,-src.height/2);
+  return c;
+}
+
+function processImage(file,opts){
+  opts=opts||{};
+  return new Promise(resolve=>{
+    {
+      const img=new Image(),src=URL.createObjectURL(file);
+      img.onerror=()=>{URL.revokeObjectURL(src);resolve(null)};
+      img.onload=async()=>{
+        // 방향은 브라우저가 EXIF대로 이미 맞춰 줌. 필요하면 편집 화면에서 직접 회전.
+        // original = 보정 전 전체(안내선 밖 여유 포함), processed = 안내선 안쪽만 보정한 것
+        const MAX=opts.guide?CAM_MAX:2400;let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){const s=MAX/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+        let c=document.createElement('canvas');c.width=w;c.height=h;
+        const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(src);img.removeAttribute('src');
+        let original=null,processed=null;
+        try{original=await canvasToURL(c,0.93)}catch(_){}
+        if(opts.guide){const g=cutRect(c,w,h,opts.guide);c.width=0;c.height=0;c=g}
+        let blurScore=99;
+        try{blurScore=sharpnessScore(c)}catch(_){}
+        enhanceCanvas(c,opts.sharpen);
+        try{processed=await canvasToURL(c,0.95)}catch(_){}
+        const fw=c.width,fh=c.height;c.width=0;c.height=0;
+        if(!processed||!original){dropURL(original);dropURL(processed);resolve(null);return}
+        resolve({id:Date.now()+Math.random(),ver:0,original,processed,guide:opts.guide||null,sharpen:opts.sharpen||0,width:fw,height:fh,scanned:false,autoRot:0,blurScore,blurry:blurScore<BLUR_THRESHOLD});
+      };
+      img.src=src;
+    }
+  });
+}
+// 글자 테두리를 살짝 또렷하게 (라플라시안 언샤프, 약하게)
+function sharpenCanvas(c,k){
+  const x=c.getContext('2d'),W=c.width,H=c.height,id=x.getImageData(0,0,W,H),d=id.data,s=new Uint8ClampedArray(d),R=W*4;
+  for(let y=1;y<H-1;y++){
+    let i=y*R+4;
+    for(let xx=1;xx<W-1;xx++,i+=4){
+      d[i]  =s[i]  +k*(4*s[i]  -s[i-4]  -s[i+4]  -s[i-R]  -s[i+R]);
+      d[i+1]=s[i+1]+k*(4*s[i+1]-s[i-3]  -s[i+5]  -s[i+1-R]-s[i+1+R]);
+      d[i+2]=s[i+2]+k*(4*s[i+2]-s[i-2]  -s[i+6]  -s[i+2-R]-s[i+2+R]);
+    }
+  }
+  x.putImageData(id,0,0);
+}
+
+// 전송 시 장수에 따라 자동 품질 조절
+// ═══ 흐림 감지: 짧은 변 1000px 기준 회색조 라플라시안, 상위 10% 평균 ═══
+// 실측: 선명 40~51 / 약간 흐림 7~9.5 / 많이 흐림 ~3 → 18 미만이면 흐림
+const BLUR_THRESHOLD=18;
+function sharpnessScore(srcCanvas){
+  const sc=1000/Math.min(srcCanvas.width,srcCanvas.height);
+  const w=Math.max(3,Math.round(srcCanvas.width*sc)),h=Math.max(3,Math.round(srcCanvas.height*sc));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const cx=c.getContext('2d');cx.imageSmoothingQuality='medium';cx.drawImage(srcCanvas,0,0,w,h);
+  const px=cx.getImageData(0,0,w,h).data;c.width=0;c.height=0;
+  const g=new Float32Array(w*h);
+  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=Math.round(px[j]*.299+px[j+1]*.587+px[j+2]*.114);
+  const hist=new Uint32Array(1021);let n=0;
+  for(let y=1;y<h-1;y++){const r=y*w;for(let x=1;x<w-1;x++){const i=r+x;
+    let v=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];if(v<0)v=-v;hist[v|0]++;n++}}
+  let need=Math.max(1,Math.floor(n*0.1)),sum=0,cnt=0;
+  for(let v=1020;v>=0&&cnt<need;v--){const take=Math.min(hist[v],need-cnt);sum+=take*v;cnt+=take}
+  return cnt?sum/cnt:0;
+}
+function recompressForSend(imgDataUrl, totalCount){
+  return new Promise(resolve=>{
+    let quality, maxPx;
+    // 장수와 관계없이 화질 고정 (담당자가 모든 서류를 직접 판독해야 하므로)
+    quality=0.90;maxPx=2000;
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>maxPx||h>maxPx){const s=maxPx/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      const result=canvas.toDataURL('image/jpeg',quality);
+      canvas.width=0;canvas.height=0;
+      resolve({processed:result,width:w,height:h});
+    };
+    img.src=imgDataUrl;
+  });
+}
+
+// ═══ 수동 크롭 에디터 ═══
+let cropCtx={mid:null,hid:null,type:null,idx:null,img:null,corners:[],scale:1,offsetX:0,offsetY:0,dragIdx:-1,selIdx:-1};
+const CORNER_NAMES=['좌상','우상','우하','좌하'];
+function setSel(i){
+  cropCtx.selIdx=i;
+  const el=document.getElementById('nudge-label');
+  if(el)el.textContent = i<0 ? '모서리를 눌러 선택하세요' : CORNER_NAMES[i]+' 모서리 선택됨';
+  drawCrop();
+}
+function nudge(dx,dy){
+  if(!cropCtx.img)return;
+  let i=cropCtx.selIdx;
+  if(i<0){setSel(0);i=0}
+  const step=Math.max(4,Math.round(Math.max(cropCtx.img.width,cropCtx.img.height)*0.006));
+  const c=cropCtx.corners[i];
+  c.x=Math.max(0,Math.min(cropCtx.img.width, c.x+dx*step));
+  c.y=Math.max(0,Math.min(cropCtx.img.height, c.y+dy*step));
+  drawCrop();
+}
+
+function openCropEditor(mid,hid,type,idx){
+  const m=members.find(x=>x.id===mid);if(!m)return;
+  const h=m.hospitals.find(x=>x.id===hid);if(!h)return;
+  const d=h.docs[type][idx];if(!d)return;
+  cropCtx.mid=mid;cropCtx.hid=hid;cropCtx.type=type;cropCtx.idx=idx;
+  // 이전에 편집한 적이 있으면 편집본을 다시 보여줌 (사용자가 했던 크롭 유지)
+  // 처음 편집이면 원본을 보여줌
+  const sourceImg = d.manuallyEdited ? d.processed : d.original;
+  cropCtx.raw=!d.manuallyEdited;cropCtx.sharpen=d.sharpen||0; // raw: 보정 전 사진을 편집 중
+  const img=new Image();
+  img.onload=()=>{
+    cropCtx.img=img;
+    document.getElementById('crop-popup').classList.remove('hidden');
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        cropCtx.selIdx=-1;
+        const nl=document.getElementById('nudge-label');if(nl)nl.textContent='모서리를 눌러 선택하세요';
+        if(cropCtx.raw&&d.guide)cornersFromGuide(d.guide);else resetToFull(); // 촬영 사진은 안내선 위치에서 시작, 바깥 여유는 넓힐 수 있음
+        const hint=document.getElementById('rot-hint');
+        if(hint){
+          if(d.blurry){
+            hint.textContent='⚠ 사진이 흐립니다 · 글자가 안 보이면 아래 "다시 찍기"를 눌러주세요';
+            hint.style.color='#FCA5A5';
+          }else{
+            hint.textContent=cropCtx.raw&&d.guide?'글자가 잘렸으면 모서리를 바깥으로 넓혀주세요':'배경이 많이 보이면 네 모서리를 서류에 맞춰주세요';
+            hint.style.color='#CBD5E1';
+          }
+        }
+        drawCrop();
+      });
+    });
+  };
+  img.src=sourceImg;
+}
+
+function retakeCurrent(){
+  askMoreAfterEdit=null;
+  const{mid,hid,type,idx}=cropCtx;
+  if(reviewCtx){
+    const m=members.find(x=>x.id===mid),h=m&&m.hospitals.find(x=>x.id===hid),d=h&&h.docs[type][idx];
+    closeCropEditor();
+    if(d){reviewRetakeDoc(d);return}
+  }
+  closeCropEditor();
+  removeDoc(mid,hid,type,idx);
+  openSourcePicker(mid,hid,type);
+}
+function closeCropEditor(){
+  document.getElementById('crop-popup').classList.add('hidden');
+  cropCtx.img=null;cropCtx.corners=[];
+  if(cropCtx.tmpURL){URL.revokeObjectURL(cropCtx.tmpURL);cropCtx.tmpURL=null}
+  const cc=document.getElementById('crop-canvas');if(cc){cc.width=1;cc.height=1}
+}
+
+function cornersFromGuide(g){
+  const W=cropCtx.img.width,H=cropCtx.img.height,x0=g.x*W,y0=g.y*H,x1=(g.x+g.w)*W,y1=(g.y+g.h)*H;
+  cropCtx.corners=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+  drawCrop();
+}
+function resetToFull(){
+  if(!cropCtx.img)return;
+  const w=cropCtx.img.width,h=cropCtx.img.height;
+  // 모서리를 이미지 끝에서 살짝 안쪽에 두어 손으로 잡기 쉽게 한다
+  const m=Math.round(Math.min(w,h)*0.012);
+  cropCtx.corners=[{x:m,y:m},{x:w-m,y:m},{x:w-m,y:h-m},{x:m,y:h-m}];
+  drawCrop();
+}
+function rotateCropImage(){
+  if(!cropCtx.img)return;
+  const tmpCanvas=document.createElement('canvas');
+  tmpCanvas.width=cropCtx.img.height;
+  tmpCanvas.height=cropCtx.img.width;
+  const tctx=tmpCanvas.getContext('2d');
+  tctx.translate(tmpCanvas.width,0);
+  tctx.rotate(Math.PI/2);
+  tctx.drawImage(cropCtx.img,0,0);
+  tmpCanvas.toBlob(bl=>{
+    tmpCanvas.width=0;tmpCanvas.height=0;if(!bl)return;
+    const u=URL.createObjectURL(bl),newImg=new Image();
+    newImg.onload=()=>{if(cropCtx.tmpURL)URL.revokeObjectURL(cropCtx.tmpURL);cropCtx.tmpURL=u;const oh=cropCtx.img.height,o=cropCtx.corners;cropCtx.img=newImg;cropCtx.corners=[o[3],o[0],o[1],o[2]].map(p=>({x:oh-p.y,y:p.x}));setSel(-1)};
+    newImg.onerror=()=>URL.revokeObjectURL(u);
+    newImg.src=u;
+  },'image/jpeg',0.95);
+}
+
+function drawCrop(){
+  const canvas=document.getElementById('crop-canvas');
+  if(!cropCtx.img||!canvas)return;
+  const container=canvas.parentElement;
+  const cs=getComputedStyle(container);
+  const padX=parseFloat(cs.paddingLeft||0)+parseFloat(cs.paddingRight||0);
+  const padY=parseFloat(cs.paddingTop||0)+parseFloat(cs.paddingBottom||0);
+  let maxW=container.clientWidth-padX-4;
+  let maxH=container.clientHeight-padY-4;
+  // 컨테이너 크기 계산 실패 시 뷰포트 기반 fallback
+  if(maxW<=0)maxW=window.innerWidth-32;
+  if(maxH<=0)maxH=window.innerHeight-220;
+  const scale=Math.min(maxW/cropCtx.img.width,maxH/cropCtx.img.height,1);
+  cropCtx.scale=scale;
+  canvas.width=cropCtx.img.width*scale;
+  canvas.height=cropCtx.img.height*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(cropCtx.img,0,0,canvas.width,canvas.height);
+  // Draw overlay
+  ctx.fillStyle='rgba(0,0,0,.4)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // Cut out crop area
+  ctx.save();
+  ctx.globalCompositeOperation='destination-out';
+  ctx.beginPath();
+  cropCtx.corners.forEach((c,i)=>{
+    const x=c.x*scale,y=c.y*scale;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+  // Redraw image inside crop area
+  ctx.save();
+  ctx.beginPath();
+  cropCtx.corners.forEach((c,i)=>{
+    const x=c.x*scale,y=c.y*scale;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.closePath();ctx.clip();
+  ctx.drawImage(cropCtx.img,0,0,canvas.width,canvas.height);
+  ctx.restore();
+  // Draw quadrilateral lines
+  ctx.strokeStyle='#3B82F6';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  cropCtx.corners.forEach((c,i)=>{
+    const x=c.x*scale,y=c.y*scale;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.closePath();ctx.stroke();
+  // Draw corner handles
+  cropCtx.corners.forEach((c,i)=>{
+    const x=c.x*scale,y=c.y*scale;
+    const on=(i===cropCtx.selIdx);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,on?19:15,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=on?'#10B981':'#3B82F6';ctx.beginPath();ctx.arc(x,y,on?14:11,0,Math.PI*2);ctx.fill();
+    if(on){ctx.strokeStyle='#10B981';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.stroke()}
+  });
+}
+
+function getCropPos(e){
+  const canvas=document.getElementById('crop-canvas');
+  const rect=canvas.getBoundingClientRect();
+  const t=e.touches?e.touches[0]:e;
+  // CSS로 축소 표시될 수 있으므로 실제 표시 크기 기준으로 환산한다
+  const rx=canvas.width/(rect.width||1), ry=canvas.height/(rect.height||1);
+  return {
+    x:((t.clientX-rect.left)*rx)/cropCtx.scale,
+    y:((t.clientY-rect.top)*ry)/cropCtx.scale
+  };
+}
+/* 원본 좌표 거리 → 화면상 픽셀 거리 */
+function toScreenDist(d){
+  const canvas=document.getElementById('crop-canvas');
+  const rect=canvas.getBoundingClientRect();
+  const r=(rect.width||1)/(canvas.width||1);
+  return d*cropCtx.scale*r;
+}
+
+function cropStart(e){
+  e.preventDefault();
+  if(!cropCtx.img)return;
+  const p=getCropPos(e);
+  let best=-1,bestDist=Infinity;
+  cropCtx.corners.forEach((c,i)=>{
+    const d=Math.hypot(c.x-p.x,c.y-p.y);
+    if(d<bestDist){bestDist=d;best=i}
+  });
+  if(toScreenDist(bestDist)<48){cropCtx.dragIdx=best;setSel(best)}
+}
+
+function cropMove(e){
+  if(cropCtx.dragIdx<0||!cropCtx.img)return;
+  e.preventDefault();
+  const p=getCropPos(e);
+  cropCtx.corners[cropCtx.dragIdx]={
+    x:Math.max(0,Math.min(cropCtx.img.width,p.x)),
+    y:Math.max(0,Math.min(cropCtx.img.height,p.y))
+  };
+  drawCrop();
+}
+
+function cropEnd(){cropCtx.dragIdx=-1}
+
+// 네 모서리(c) → 직사각형으로 펴기. 출력 픽셀마다 원본 위치를 역계산해 쌍선형 보간
+function solveHomography(src,dst){ // dst[i] → src[i] 로 보내는 3x3
+  const A=[],b=[];
+  for(let i=0;i<4;i++){const{x:u,y:v}=dst[i],{x,y}=src[i];
+    A.push([u,v,1,0,0,0,-u*x,-v*x]);b.push(x);
+    A.push([0,0,0,u,v,1,-u*y,-v*y]);b.push(y)}
+  for(let i=0;i<8;i++){
+    let mx=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[mx][i]))mx=r;
+    [A[i],A[mx]]=[A[mx],A[i]];[b[i],b[mx]]=[b[mx],b[i]];
+    const piv=A[i][i];if(Math.abs(piv)<1e-12)throw new Error('singular');
+    for(let r=0;r<8;r++){if(r===i)continue;const f=A[r][i]/piv;if(!f)continue;for(let k=i;k<8;k++)A[r][k]-=f*A[i][k];b[r]-=f*b[i]}
+  }
+  const h=b.map((v,i)=>v/A[i][i]);h.push(1);return h;
+}
+function warpQuadJS(img,c){
+  const d=(a,b2)=>Math.hypot(a.x-b2.x,a.y-b2.y);
+  const w=Math.round(Math.max(d(c[0],c[1]),d(c[3],c[2]))),h=Math.round(Math.max(d(c[0],c[3]),d(c[1],c[2])));
+  if(w<10||h<10)throw new Error('too small');
+  const sc=document.createElement('canvas');sc.width=img.width;sc.height=img.height;
+  const sctx=sc.getContext('2d');sctx.drawImage(img,0,0);
+  const S=sctx.getImageData(0,0,sc.width,sc.height),sd=S.data,SW=sc.width,SH=sc.height;sc.width=0;
+  const H=solveHomography(c,[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}]);
+  const out=document.createElement('canvas');out.width=w;out.height=h;
+  const octx=out.getContext('2d'),O=octx.createImageData(w,h),od=O.data;
+  for(let v=0;v<h;v++){
+    const vv=v+0.5;
+    for(let u=0;u<w;u++){
+      const uu=u+0.5,den=H[6]*uu+H[7]*vv+H[8];
+      let x=(H[0]*uu+H[1]*vv+H[2])/den-0.5,y=(H[3]*uu+H[4]*vv+H[5])/den-0.5;
+      const o=(v*w+u)*4;
+      if(x<0)x=0;else if(x>SW-1.001)x=SW-1.001;
+      if(y<0)y=0;else if(y>SH-1.001)y=SH-1.001;
+      const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i00=(y0*SW+x0)*4,i10=i00+4,i01=i00+SW*4,i11=i01+4;
+      const w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+      od[o]=sd[i00]*w00+sd[i10]*w10+sd[i01]*w01+sd[i11]*w11;
+      od[o+1]=sd[i00+1]*w00+sd[i10+1]*w10+sd[i01+1]*w01+sd[i11+1]*w11;
+      od[o+2]=sd[i00+2]*w00+sd[i10+2]*w10+sd[i01+2]*w01+sd[i11+2]*w11;
+      od[o+3]=255;
+    }
+  }
+  octx.putImageData(O,0,0);
+  return{canvas:out,w,h};
+}
+async function applyCrop(){
+  if(!cropCtx.img){alert('이미지가 준비되지 않았습니다.');return}
+  try{
+    const c=cropCtx.corners;
+    let outCanvas;let outW,outH;
+    // 자체 원근 보정 (보정 엔진 없이 동작)
+    try{const r=warpQuadJS(cropCtx.img,c);outCanvas=r.canvas;outW=r.w;outH=r.h}catch(e){console.log('js warp fail:',e);outCanvas=null}
+    // 자체 보정 실패 시 - 사각 영역 단순 크롭
+    if(!outCanvas){
+      const xs=c.map(p=>p.x),ys=c.map(p=>p.y);
+      const minX=Math.max(0,Math.min(...xs));
+      const minY=Math.max(0,Math.min(...ys));
+      const maxX=Math.min(cropCtx.img.width,Math.max(...xs));
+      const maxY=Math.min(cropCtx.img.height,Math.max(...ys));
+      outW=Math.round(maxX-minX);outH=Math.round(maxY-minY);
+      if(outW<10||outH<10){alert('영역이 너무 작습니다.');return}
+      outCanvas=document.createElement('canvas');
+      outCanvas.width=outW;outCanvas.height=outH;
+      outCanvas.getContext('2d').drawImage(cropCtx.img,minX,minY,outW,outH,0,0,outW,outH);
+    }
+    // 보정 전 사진에서 잘랐을 때만 보정 (이미 보정된 사진에 또 하면 연한 글씨·도장이 날아감)
+    if(cropCtx.raw)enhanceCanvas(outCanvas,cropCtx.sharpen);
+    const processed=await canvasToURL(outCanvas,0.95);
+    const m=members.find(x=>x.id===cropCtx.mid);
+    if(m){
+      const h=m.hospitals.find(x=>x.id===cropCtx.hid);
+      if(h){
+        setDocImg(h.docs[cropCtx.type][cropCtx.idx],{processed});
+        h.docs[cropCtx.type][cropCtx.idx].width=outW;
+        h.docs[cropCtx.type][cropCtx.idx].height=outH;
+        h.docs[cropCtx.type][cropCtx.idx].scanned=true;   // 수동 보정도 스캔으로 인정
+        h.docs[cropCtx.type][cropCtx.idx].manuallyEdited=true;
+      }
+    }
+    outCanvas.width=0;outCanvas.height=0;
+    closeCropEditor();render();checkSubmit();afterEditPrompt();
+  }catch(e){console.error('crop apply error:',e);alert('보정 적용에 실패했습니다.\n오류: '+e.message)}
+}
+
+function useOriginal(){
+  // 진짜 원본 사진으로 되돌리기
+  if(!cropCtx.mid)return;
+  const m=members.find(x=>x.id===cropCtx.mid);
+  if(!m)return;
+  const h=m.hospitals.find(x=>x.id===cropCtx.hid);
+  if(!h)return;
+  const d=h.docs[cropCtx.type][cropCtx.idx];
+  if(!d)return;
+  // 원본 이미지 다시 로드
+  const img=new Image();
+  img.onload=async()=>{
+    // 처음 찍은 상태로: 보정 전 사진에서 안내선 안쪽을 다시 만들어 보정
+    try{
+      const c=cutRect(img,img.width,img.height,d.guide);enhanceCanvas(c,d.sharpen);
+      const u=await canvasToURL(c,0.95);
+      setDocImg(d,{processed:u});d.width=c.width;d.height=c.height;c.width=0;c.height=0;
+      d.scanned=false;d.manuallyEdited=false;
+    }catch(e){showToast('되돌리지 못했어요 · 다시 시도해주세요',2500);return}
+    closeCropEditor();render();checkSubmit();
+  };
+  img.src=d.original;
+}
+
+// 크롭 캔버스 이벤트 등록 (한 번만)
+setTimeout(()=>{
+  const cc=document.getElementById('crop-canvas');
+  if(cc){
+    cc.addEventListener('mousedown',cropStart);
+    cc.addEventListener('mousemove',cropMove);
+    cc.addEventListener('mouseup',cropEnd);
+    cc.addEventListener('mouseleave',cropEnd);
+    cc.addEventListener('touchstart',cropStart,{passive:false});
+    cc.addEventListener('touchmove',cropMove,{passive:false});
+    cc.addEventListener('touchend',cropEnd);
+  }
+},500);
+
+function openSourcePicker(mid,hid,type){
+  if(sentThisVisit>0&&!resendNoted){resendNoted=true;resendPick=[mid,hid,type];document.getElementById('resend-popup').classList.remove('hidden');return}
+  pendingUpload={mid,hid,type};
+  const tip=document.getElementById('shoot-tip');
+  if(tip)tip.classList.toggle('hidden',type!=='detail');
+  document.getElementById('source-popup').classList.remove('hidden');
+}
+function closeSourcePicker(){document.getElementById('source-popup').classList.add('hidden')}
+function pickSource(src){closeSourcePicker();lastSource=src;if(src==='guide'){openGuideCamera();return}if(src==='camera')document.getElementById('cameraInput').click();else document.getElementById('fileInput').click()}
+// ═══ A. 연속 촬영 — 기본 카메라로 1장 찍고 편집을 마치면 "한 장 더?" ═══
+let askMoreAfterEdit=null,lastSource='camera';
+const DOC_NAME={confirm:'진단서',receipt:'영수증',detail:'세부내역서'};
+function afterEditPrompt(){
+  const a=askMoreAfterEdit;askMoreAfterEdit=null;if(!a)return;
+  const m=members.find(x=>x.id===a.mid);const h=m&&m.hospitals.find(x=>x.id===a.hid);if(!h)return;
+  document.getElementById('more-title').textContent='✓ '+DOC_NAME[a.type]+' '+h.docs[a.type].length+'장 첨부됨';
+  document.getElementById('more-sub').textContent='같은 병원 '+DOC_NAME[a.type]+'가 더 있나요?';
+  moreCtx=a;document.getElementById('more-popup').classList.remove('hidden');
+}
+let moreCtx=null;
+function closeMorePrompt(){document.getElementById('more-popup').classList.add('hidden');moreCtx=null}
+function moreShoot(){const a=moreCtx;closeMorePrompt();if(!a)return;pendingUpload={mid:a.mid,hid:a.hid,type:a.type};lastSource='camera';document.getElementById('cameraInput').click()}
+
+function triggerUpload(mid,hid,type){pendingUpload={mid,hid,type};document.getElementById('fileInput').click()}
+function triggerCamera(mid,hid,type){pendingUpload={mid,hid,type};document.getElementById('cameraInput').click()}
+
+async function handleFileInput(input){
+  if(!pendingUpload||!input.files.length)return;
+  const bar=document.getElementById('proc-bar');
+  const pt=document.getElementById('proc-text');
+  bar.classList.remove('hidden');
+  const{mid,hid,type}=pendingUpload;
+  const m=members.find(x=>x.id===mid);
+  let firstAddedIdx=-1;const added=[];
+  if(m){
+    const h=m.hospitals.find(x=>x.id===hid);
+    if(h){
+      const files=Array.from(input.files).filter(f=>f.type.startsWith('image/'));
+      for(let i=0;i<files.length;i++){
+        pt.textContent=files.length>1?`사진 처리 중... (${i+1}/${files.length})`:'사진 처리 중...';
+        const r=await processImage(files[i]);
+        if(!r){showToast('사진 한 장을 읽지 못했어요 · 다시 선택해주세요',2500);continue}
+        // 세부내역서(가로 문서)를 갤러리에서 세로 사진으로 올리면 → 가로로 돌림
+        // 방향: 촬영 버튼이 오른쪽인 자세(반시계로 눕힘) 기준. 틀리면 확인 화면에서 ↻
+        if(type==='detail'&&lastSource==='gallery'&&r.height>r.width){try{await rotateDoc(r,270)}catch(_){}}
+        h.docs[type].push(r);added.push(r);
+        if(firstAddedIdx===-1)firstAddedIdx=h.docs[type].length-1;
+      }
+      input.value='';
+      bar.classList.add('hidden');
+      render();checkSubmit();
+      // 갤러리는 몇 장이든 확인 화면으로 (크게 보고 회전·수정·삭제)
+      if(lastSource==='gallery'||files.length>1){
+        if(added.length)openReview({mid,hid,type},added);
+      }
+      // (비상용) 기본 카메라 1장 촬영 시 바로 영역 편집 화면
+      else if(files.length===1&&firstAddedIdx!==-1){
+        askMoreAfterEdit=lastSource==='camera'?{mid,hid,type}:null;
+        setTimeout(()=>openCropEditor(mid,hid,type,firstAddedIdx),350);
+      }
+      return;
+    }
+  }
+  input.value='';
+  bar.classList.add('hidden');
+  render();checkSubmit();
+}
+document.getElementById('fileInput').addEventListener('change',function(){handleFileInput(this)});
+document.getElementById('cameraInput').addEventListener('change',function(){handleFileInput(this)});
+
+const DOC_TYPES=[{key:'confirm',icon:'📄',label:'진단서/진료확인서'},{key:'receipt',icon:'🧾',label:'영수증 <span style="font-size:12px;color:#0F766E;font-weight:700">(약제비 포함)</span>'},{key:'detail',icon:'📑',label:'세부내역서'}];
+
+function render(){
+  if(reviewCtx)setTimeout(renderReview,0);
+  document.getElementById('members-area').innerHTML=members.map(m=>{
+    const isF=m.isFamily;
+    return`<div class="member-card ${isF?'family':''}">
+      <div class="member-header"><span class="member-badge ${isF?'family':''}">${m.label}</span>${isF?`<button class="member-del" onclick="askRemoveMember(${m.id})">✕</button>`:''}</div>
+      ${!isF?'<div style="font-size:12px;color:#1E40AF;background:#EFF6FF;padding:6px 10px;border-radius:8px;margin-bottom:10px;line-height:1.5;border:1px solid #BFDBFE;">💡 병원별로 <b>최초신청</b> 또는 <b>재진</b>을 선택해주세요</div>':''}
+      ${m.hospitals.map(h=>`<div class="hospital-card" id="hc-${h.id}">
+        <div class="hospital-header"><span style="font-size:14px">🏥</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="hospital-name${hospHasDocs(h)&&!h.name.trim()?' err':''}" type="text" placeholder="${hospHasDocs(h)&&!h.name.trim()?'⚠️ 병원명을 입력해주세요 (필수)':'병원명 (예: 삼성서울병원)'}" value="${escHtml(h.name)}" oninput="updateHospitalName(${m.id},${h.id},this.value,this)">${m.hospitals.length>1?`<button class="hospital-del" onclick="askRemoveHospital(${m.id},${h.id})">✕</button>`:''}</div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12.5px;font-weight:700;color:${h.visitType?'#0F2940':'#DC2626'};margin-bottom:6px;">${h.visitType?'신청 유형':'⚠️ 신청 유형을 선택해주세요 (필수)'}</div>
+          <div style="display:flex;gap:6px;">
+            <label style="flex:1;display:flex;align-items:center;gap:6px;padding:11px;background:${h.visitType==='new'?'#EFF6FF':'#fff'};border:2px solid ${h.visitType==='new'?'#3B82F6':'#E2E8F0'};border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:700;color:${h.visitType==='new'?'#1D4ED8':'#64748B'};box-shadow:${h.visitType==='new'?'0 2px 6px rgba(59,130,246,.2)':'none'};">
+              <input type="checkbox" ${h.visitType==='new'?'checked':''} onchange="setVisitType(${m.id},${h.id},'new')" style="width:14px;height:14px;cursor:pointer;accent-color:#3B82F6;">
+              <span>🆕 최초신청<br><span style="font-size:11px;font-weight:500;color:#94A3B8;">${submitType==='new'?'진단서 필수':'빠진 서류만'}</span></span>
+            </label>
+            <label style="flex:1;display:flex;align-items:center;gap:6px;padding:11px;background:${h.visitType==='revisit'?'#F0FDF4':'#fff'};border:2px solid ${h.visitType==='revisit'?'#10B981':'#E2E8F0'};border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:700;color:${h.visitType==='revisit'?'#166534':'#64748B'};box-shadow:${h.visitType==='revisit'?'0 2px 6px rgba(16,185,129,.2)':'none'};">
+              <input type="checkbox" ${h.visitType==='revisit'?'checked':''} onchange="setVisitType(${m.id},${h.id},'revisit')" style="width:14px;height:14px;cursor:pointer;accent-color:#10B981;">
+              <span>🔁 재진<br><span style="font-size:11px;font-weight:500;color:#94A3B8;">진단서 불필요</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="doc-slots">${DOC_TYPES.map(dt=>{
+          const docs=h.docs[dt.key],cnt=docs.length;
+          const isRequired=dt.key==='confirm'&&h.visitType==='new'&&submitType==='new'; // 누락서류는 빠진 서류만 내면 됨
+          const isDimmed=dt.key==='confirm'&&h.visitType==='revisit';
+          return`<div class="doc-slot ${cnt>0?'filled':(isRequired?'required-empty':'')}" style="${isDimmed?'opacity:.5;':''}">
+          <div class="doc-icon">${dt.icon}</div>
+          <div class="doc-info"><div class="doc-label">${dt.label}${isRequired?'<span style="color:#DC2626;font-size:11.5px;margin-left:4px;">*필수</span>':''}</div>${dt.key==='receipt'?'<div style="font-size:11.5px;color:#0F766E;margin-top:2px;line-height:1.4;">💊 이 병원 처방으로 산 <b>약국 영수증도 여기에</b></div>':''}<div class="doc-count">${cnt>0?'<span style=color:#059669;font-weight:700>✓ '+cnt+'장 첨부</span>':isRequired?'<span style=color:#DC2626;font-weight:600>미첨부</span>':'<span style=color:#94A3B8>선택</span>'}</div></div>
+          <button class="doc-upload-btn" onclick="openSourcePicker(${m.id},${h.id},'${dt.key}')">📷 첨부</button>
+          ${cnt>0?`<div class="doc-thumbs">${docs.map((d,di)=>`<div class="doc-thumb${d.blurry?' blurry':''}" data-k="${m.id}|${h.id}|${dt.key}" data-i="${di}" onclick="if(Date.now()>suppressThumbClickUntil)openCropEditor(${m.id},${h.id},'${dt.key}',${di})" style="cursor:pointer" title="탭하여 영역 조정"><img src="${d.processed}">${d.blurry?'<div class="doc-thumb-blur">흐림</div>':''}<div class="doc-thumb-del" onclick="event.stopPropagation();removeDoc(${m.id},${h.id},'${dt.key}',${di})">✕</div>${d.manuallyEdited?'<div class="doc-thumb-edit">✎</div>':''}</div>`).join('')}<div style="width:100%;font-size:11.5px;color:#94A3B8;margin-top:2px;">💡 탭: 영역 수정${cnt>1?' · 꾹 눌러 끌기: 순서 변경':''}</div>${docs.some(d=>d.blurry)?'<div style="width:100%;font-size:12px;color:#DC2626;font-weight:600;margin-top:2px;">⚠ 흐린 사진이 있어요 · 탭해서 다시 찍기를 권장합니다</div>':''}</div>`:''}</div>`}).join('')}</div>
+        ${h.docs.receipt.length>0&&h.docs.detail.length===0?'<div style="margin-top:8px;font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:7px 10px;line-height:1.5;">💡 영수증만 첨부되어 있어요. <b>세부내역서</b>가 있으면 함께 첨부해주세요. (없으면 그대로 제출 가능)</div>':''}
+      </div>`).join('')}
+      <button class="add-btn" style="margin-top:6px" onclick="addHospital(${m.id})">+ 병원 추가</button>
+    </div>`}).join('');
+}
+
+function checkSubmit(){
+  const empId=document.getElementById('empId').value.trim(),empName=document.getElementById('empName').value.trim();
+  let cnt=0, allValid=true, errorMsg='';
+  const ck={name:null,type:null,conf:null,anyNew:false};
+  for(const m of members){
+    for(const h of m.hospitals){
+      let hCnt=0;
+      for(const t of['confirm','receipt','detail']){cnt+=h.docs[t].length;hCnt+=h.docs[t].length}
+      if(hCnt>0){
+        if(!h.name.trim()&&ck.name==null)ck.name=h.id;
+        if(!h.visitType&&ck.type==null)ck.type=h.id;
+        if(h.visitType==='new'&&submitType==='new'){ck.anyNew=true;if(h.docs.confirm.length===0&&ck.conf==null)ck.conf=h.id}
+        if(!h.name.trim()){allValid=false;errorMsg='병원명 미입력'}
+        else if(!h.visitType){allValid=false;errorMsg='신청유형 미선택 병원 있음'}
+        else if(submitType==='new' && h.visitType==='new' && h.docs.confirm.length===0){allValid=false;errorMsg='진단서 미첨부 병원 있음'}
+      }
+    }
+  }
+  // 사번/이름 미입력 시 빨간 안내
+  const idOk=/^\d{6}$/.test(empId);
+  if(cnt>0&&(!idOk||!empName)){
+    allValid=false;
+    errorMsg=!empId&&!empName?'사번·이름 미입력':!empId?'사번 미입력':!idOk?'사번은 숫자 6자리예요':'이름 미입력';
+  }
+  // 사번/이름 칸 시각적 강조
+  const empIdEl=document.getElementById('empId'),empNameEl=document.getElementById('empName');
+  if(empIdEl&&empNameEl){
+    if(cnt>0&&!idOk){empIdEl.style.borderColor='#DC2626';empIdEl.style.background='#FEF2F2'}
+    else{empIdEl.style.borderColor='';empIdEl.style.background=''}
+    if(cnt>0&&!empName){empNameEl.style.borderColor='#DC2626';empNameEl.style.background='#FEF2F2'}
+    else{empNameEl.style.borderColor='';empNameEl.style.background=''}
+  }
+  renderChecklist(empId,empName,cnt,ck);
+  document.getElementById('submit-btn').disabled=submitBusy||!(idOk&&empName&&cnt>0&&allValid);
+  const tc=document.getElementById('total-count'),tn=document.getElementById('total-num');
+  if(cnt>0){
+    tc.classList.remove('hidden');tn.innerHTML=cnt+(allValid?'장':'장 <span style=color:#DC2626;font-weight:700>· '+errorMsg+'</span>');
+    document.getElementById('usage-tip').classList.remove('hidden');
+  }else{
+    tc.classList.add('hidden');
+    document.getElementById('usage-tip').classList.add('hidden');
+  }
+}
+
+function strToBytes(s){const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&0xff;return a}
+function dataUrlToUint8(d){const r=atob(d.split(',')[1]);const a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function u8ToB64(u){let b='';const c=8192;for(let i=0;i<u.length;i+=c)b+=String.fromCharCode.apply(null,u.subarray(i,i+c));return btoa(b)}
+function sanitize(s){return s.replace(/[<>"'&\\\/\x00-\x1f]/g,'').trim().substring(0,50)}
+function sanitizeId(s){return s.replace(/[^a-zA-Z0-9가-힣_-]/g,'').trim().substring(0,20)}
+
+function collectAllImages(){
+  const all=[];
+  const dtLabels={confirm:'진단서/진료확인서',receipt:'영수증',detail:'세부내역서'};
+  for(const m of members)
+    for(const h of m.hospitals)
+      for(const dt of['confirm','receipt','detail'])
+        for(const d of h.docs[dt])
+          all.push({img:d, memberLabel:m.label, hospitalName:(h.name||'').trim()||'병원미입력', visit:h.visitType==='new'?'최초신청':h.visitType==='revisit'?'재진':'', docType:dtLabels[dt], kind:dt});
+  return all;
+}
+
+// 상단 띠 글자가 사진 폭을 넘으면: 글자를 줄이고, 그래도 넘치면 병원명만 …로 줄임 (서류 종류는 항상 보이게)
+function fitBanner(ctx,maxW,size,memberLabel,hospitalName,tail){
+  const font=z=>{ctx.font='bold '+z+'px Apple SD Gothic Neo, Malgun Gothic, sans-serif'};
+  const make=n=>'[ '+memberLabel+' ]  '+n+'  |  '+tail;
+  font(size);let t=make(hospitalName);
+  while(size>22&&ctx.measureText(t).width>maxW){size--;font(size)}
+  let n=hospitalName;
+  while(n.length>1&&ctx.measureText(t).width>maxW){n=n.slice(0,-1);t=make(n+'…')}
+  return{text:t,size};
+}
+function stampBanner(imgData, memberLabel, hospitalName, docType, totalCount){
+  return new Promise(async resolve=>{
+    // 화질 고정: 긴 변 2000px, JPEG 90% — 배너를 얹으면서 한 번만 압축 (중복 압축 없음)
+    const SEND_MAX=2000,SEND_Q=0.90;
+    const img=new Image();
+    img.onload=()=>{
+      let iw=img.width,ih=img.height;
+      if(iw>SEND_MAX||ih>SEND_MAX){const k=SEND_MAX/Math.max(iw,ih);iw=Math.round(iw*k);ih=Math.round(ih*k)}
+      const recomp={width:iw,height:ih};
+      const canvas=document.createElement('canvas');
+      const bannerH=Math.max(90, Math.round(ih*0.07));
+      const sepH=6;
+      const totalHeader=bannerH+sepH;
+      canvas.width=iw;
+      canvas.height=ih+totalHeader;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#162D50';
+      ctx.fillRect(0,0,canvas.width,bannerH);
+      const fontSize=Math.max(28, Math.min(52, Math.round(canvas.width/18)));
+      const fit=fitBanner(ctx,canvas.width-48,fontSize,memberLabel,hospitalName,docType);
+      ctx.fillStyle='#FFFFFF';
+      ctx.fillText(fit.text, 24, bannerH/2+fit.size/3);
+      ctx.fillStyle='#3B82F6';
+      ctx.fillRect(0,bannerH,canvas.width,sepH);
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,0,totalHeader,iw,ih);
+      // 긴 글자로 바꾸지 않고 바로 JPEG 바이트로 (전송 때 메모리 절약)
+      canvas.toBlob(async b=>{
+        const W=canvas.width,H=canvas.height;canvas.width=0;canvas.height=0;
+        if(!b){resolve(null);return}
+        resolve({jpeg:new Uint8Array(await b.arrayBuffer()),width:W,height:H});
+      },'image/jpeg',SEND_Q);
+    };
+    img.onerror=()=>resolve(null);
+    img.src=imgData.processed;
+  });
+}
+
+function buildPDF(imgs,empId,empName){const parts=[];let offset=0;const offsets={};function w(s){const b=strToBytes(s);parts.push(b);offset+=b.length}function wb(b){parts.push(b);offset+=b.length}function mark(n){offsets[n]=offset}const N=imgs.length,A4W=595.28,A4H=841.89;w("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");mark(1);w(`1 0 obj\n<< /Title (${empId}_${empName}) /Creator (MediScan) /Keywords (MediScan;pages=${imgs.map(p=>p.kind||'unknown').join(',')}) >>\nendobj\n`);mark(2);w("2 0 obj\n<< /Type /Catalog /Pages 3 0 R >>\nendobj\n");mark(3);w(`3 0 obj\n<< /Type /Pages /Kids [${imgs.map((_,i)=>(4+i*3)+" 0 R").join(" ")}] /Count ${N} >>\nendobj\n`);for(let i=0;i<N;i++){const img=imgs[i],po=4+i*3,co=5+i*3,io=6+i*3;const M=10;const sc=Math.min((A4W-2*M)/img.w,(A4H-2*M)/img.h);const dw=img.w*sc,dh=img.h*sc;const pageW=dw+2*M,pageH=dh+2*M;const x=M,y=M;const cs=`q\n${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im Do\nQ\n`;const csB=strToBytes(cs);mark(po);w(`${po} 0 obj\n<< /Type /Page /Parent 3 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Contents ${co} 0 R /Resources << /XObject << /Im ${io} 0 R >> >> >>\nendobj\n`);mark(co);w(`${co} 0 obj\n<< /Length ${csB.length} >>\nstream\n`);wb(csB);w("\nendstream\nendobj\n");mark(io);w(`${io} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.jpeg.length} >>\nstream\n`);wb(img.jpeg);w("\nendstream\nendobj\n")}const tot=3+N*3,xo=offset;w(`xref\n0 ${tot+1}\n`);w("0000000000 65535 f \n");for(let i=1;i<=tot;i++)w(`${String(offsets[i]||0).padStart(10,'0')} 00000 n \n`);w(`trailer\n<< /Size ${tot+1} /Root 2 0 R /Info 1 0 R >>\nstartxref\n${xo}\n%%EOF`);let total=0;parts.forEach(p=>total+=p.length);const out=new Uint8Array(total);let pos=0;for(const p of parts){out.set(p,pos);pos+=p.length}return out}
+
+function handleSubmit(){
+  if(submitBusy)return;
+  const empId=sanitizeId(document.getElementById('empId').value),empName=sanitize(document.getElementById('empName').value);
+  if(!empId||!empName||collectAllImages().length===0)return;
+  document.getElementById('shrs-popup').classList.remove('hidden');
+}
+function closeShrs(){document.getElementById('shrs-popup').classList.add('hidden')}
+function showSubmitSummary(){
+  if(submitBusy)return;
+  const empId=sanitizeId(document.getElementById('empId').value),empName=sanitize(document.getElementById('empName').value);
+  if(!empId||!empName||collectAllImages().length===0)return;
+  const dl={confirm:'진단서',receipt:'영수증',detail:'세부내역서'};
+  let total=0,blurTotal=0,html='';
+  for(const m of members){
+    const hs=m.hospitals.filter(hospHasDocs);if(!hs.length)continue;
+    html+=`<div style="font-size:12px;font-weight:800;color:#1E40AF;margin:4px 0 6px;">${escHtml(m.label)}</div>`;
+    for(const h of hs){
+      const parts=[];let blur=0;
+      for(const k of['confirm','receipt','detail']){const n=h.docs[k].length;total+=n;blur+=h.docs[k].filter(d=>d.blurry).length;parts.push(n>0?`${dl[k]} <b>${n}</b>`:`<span style="color:#CBD5E1">${dl[k]} 0</span>`)}
+      blurTotal+=blur;
+      const vt=h.visitType==='new'?'<span style="color:#1D4ED8">🆕 최초신청</span>':'<span style="color:#059669">🔁 재진</span>';
+      html+=`<div class="cf-h"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><div style="font-size:13.5px;font-weight:800;color:#0F2940;word-break:break-all;">🏥 ${escHtml(h.name.trim())}</div><div style="font-size:11px;font-weight:700;white-space:nowrap;">${vt}</div></div>
+        <div style="font-size:12px;color:#334155;margin-top:4px;">${parts.join(' · ')}</div>
+        ${h.docs.receipt.length>0&&h.docs.detail.length===0?'<div style="font-size:11px;color:#92400E;margin-top:4px;">💡 세부내역서 없이 영수증만 있어요</div>':''}
+        ${blur>0?`<div style="font-size:11px;color:#DC2626;margin-top:4px;font-weight:600;">⚠ 흐린 사진 ${blur}장</div>`:''}</div>`;
+    }
+  }
+  html+=`<div style="text-align:center;font-size:13px;color:#0F2940;font-weight:700;margin-top:10px;">총 <span style="color:#2563EB">${total}장</span>을 한 개의 PDF로 보냅니다</div>`;
+  if(blurTotal>0)html+=`<div style="margin-top:8px;font-size:11.5px;color:#991B1B;background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:8px 10px;line-height:1.5;">흐린 사진은 글자를 못 읽어 <b>다시 제출 요청</b>이 올 수 있어요. 가능하면 <b>수정하기</b>를 눌러 다시 찍어주세요.</div>`;
+  document.getElementById('cf-who').textContent=empId+' '+empName+' · '+(submitType==='new'?'신규서류':'누락서류');
+  document.getElementById('cf-body').innerHTML=html;
+  document.getElementById('confirm-popup').classList.remove('hidden');
+}
+// ═══ C. 상단 진행 체크리스트 — 빨간 칩을 누르면 문제 위치로 이동 ═══
+function renderChecklist(empId,empName,cnt,ck){
+  const el=document.getElementById('check-chips');if(!el)return;
+  const st=(okCond,active)=>okCond?'ok':(active?'bad':'wait');
+  const chips=[
+    ['사번'+(empId&&!/^\d{6}$/.test(empId)?' 6자리':''),st(/^\d{6}$/.test(empId),cnt>0||!!empId),"jumpField('empId')"],
+    ['이름',st(!!empName,cnt>0),"jumpField('empName')"],
+    ['서류'+(cnt?' '+cnt+'장':''),cnt>0?'ok':'wait',"jumpFirstUpload()"],
+    ['병원명',cnt===0?'wait':(ck.name!=null?'bad':'ok'),ck.name!=null?`jumpHospital(${ck.name},true)`:''],
+    ['신청유형',cnt===0?'wait':(ck.type!=null?'bad':'ok'),ck.type!=null?`jumpHospital(${ck.type})`:''],
+  ];
+  if(ck.anyNew)chips.push(['진단서',ck.conf!=null?'bad':'ok',ck.conf!=null?`jumpHospital(${ck.conf})`:'']);
+  el.innerHTML=chips.map(([t,c,fn])=>`<button class="chk ${c}" onclick="${fn}">${c==='ok'?'✓ ':c==='bad'?'! ':''}${t}</button>`).join('');
+}
+function jumpField(id){const e=document.getElementById(id);if(e){e.focus();e.scrollIntoView({behavior:'smooth',block:'center'})}}
+function jumpFirstUpload(){const b=document.querySelector('.doc-upload-btn');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})}
+function jumpHospital(hid,focusName){
+  const c=document.getElementById('hc-'+hid);if(!c)return;
+  c.scrollIntoView({behavior:'smooth',block:'center'});
+  c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');
+  if(focusName){const i=c.querySelector('.hospital-name');if(i)setTimeout(()=>i.focus({preventScroll:true}),450)}
+}
+// ═══ 찍은 사진 확인 화면 — 연속 촬영/여러 장 선택 후 크게 보여주고 수정·다시찍기·삭제 ═══
+let reviewCtx=null,camReplaceDoc=null;
+function reviewH(){if(!reviewCtx)return null;const m=members.find(x=>x.id===reviewCtx.mid);return m&&m.hospitals.find(x=>x.id===reviewCtx.hid)}
+function openReview(ctx,docs){
+  if(reviewCtx&&reviewCtx.mid===ctx.mid&&reviewCtx.hid===ctx.hid&&reviewCtx.type===ctx.type){reviewCtx.items.push(...docs)}
+  else reviewCtx={mid:ctx.mid,hid:ctx.hid,type:ctx.type,items:[...docs]};
+  document.getElementById('review-popup').classList.remove('hidden');
+  renderReview();
+}
+function renderReview(){
+  if(!reviewCtx)return;
+  const h=reviewH();if(!h){closeReview();return}
+  const arr=h.docs[reviewCtx.type];
+  reviewCtx.items=reviewCtx.items.filter(d=>arr.includes(d));
+  if(!reviewCtx.items.length){closeReview();return}
+  const nb=reviewCtx.items.filter(d=>d.blurry).length;
+  document.getElementById('rv-title').innerHTML=DOC_NAME[reviewCtx.type]+' 확인 ('+reviewCtx.items.length+'장)'+(nb?' <span style="color:#FCA5A5;font-size:13px">· 흐림 '+nb+'장</span>':'');
+  document.getElementById('rv-body').innerHTML='<div class="rv-grid">'+reviewCtx.items.map((d,i)=>`<div class="rv-card${d.blurry?' blurry':''}">
+    <div class="rv-img" onclick="reviewEdit(${i})"><img src="${d.processed}" loading="lazy" decoding="async"><div class="rv-no">${arr.indexOf(d)+1}</div>${d.manuallyEdited?'<div class="rv-edited">✎ 수정함</div>':''}${d.blurry?'<div class="rv-blur">⚠ 흐려요 · 다시 찍어주세요</div>':''}</div>
+    <div class="rv-btns"><button onclick="reviewRotate(${i})"><span style="font-size:15px">↻</span><br>회전</button><button onclick="reviewEdit(${i})"><span style="font-size:13px">✏️</span><br>수정</button><button onclick="reviewRetake(${i})"><span style="font-size:13px">📷</span><br>다시</button><button class="rv-del" onclick="reviewDelete(${i})"><span style="font-size:13px">🗑</span><br>삭제</button></div>
+  </div>`).join('')+'</div>';
+}
+function closeReview(){reviewCtx=null;document.getElementById('review-popup').classList.add('hidden');document.getElementById('rv-body').innerHTML='';render();checkSubmit()}
+// 사진 한 장을 시계 방향 90° 회전 (원본·편집본 모두)
+function rotateDataUrl(src,deg){
+  return new Promise(res=>{const im=new Image();im.onload=async()=>{const c=rotateCanvas(im,deg||90);let u=null;try{u=await canvasToURL(c,0.95)}catch(_){}const w=c.width,h=c.height;c.width=0;c.height=0;res(u?{u,w,h}:null)};im.onerror=()=>res(null);im.src=src});
+}
+async function rotateDoc(d,deg){
+  const r=await rotateDataUrl(d.processed,deg);if(!r)return;
+  let orig=r.u,guide=null;
+  if(d.original&&d.original!==d.processed){const o=await rotateDataUrl(d.original,deg);if(!o){dropURL(r.u);return}orig=o.u;guide=rotRect(d.guide,deg||90)}
+  setDocImg(d,{original:orig,processed:r.u});d.guide=guide;d.width=r.w;d.height=r.h;
+}
+let rotating=false;
+async function reviewRotate(i){
+  if(rotating||!reviewCtx)return;const d=reviewCtx.items[i];if(!d)return;
+  rotating=true;try{await rotateDoc(d)}finally{rotating=false}
+  renderReview();
+}
+async function reviewRotateAll(){
+  if(rotating||!reviewCtx)return;rotating=true;
+  showToast('회전 중...',1500);
+  try{for(const d of reviewCtx.items.slice())await rotateDoc(d)}finally{rotating=false}
+  renderReview();
+}
+function reviewEdit(i){const h=reviewH();if(!h)return;const idx=h.docs[reviewCtx.type].indexOf(reviewCtx.items[i]);if(idx>=0)openCropEditor(reviewCtx.mid,reviewCtx.hid,reviewCtx.type,idx)}
+function reviewDelete(i){const h=reviewH();if(!h)return;const idx=h.docs[reviewCtx.type].indexOf(reviewCtx.items[i]);if(idx>=0)removeDoc(reviewCtx.mid,reviewCtx.hid,reviewCtx.type,idx)}
+function reviewRetake(i){const d=reviewCtx&&reviewCtx.items[i];if(d)reviewRetakeDoc(d)}
+function reviewRetakeDoc(d){
+  pendingUpload={mid:reviewCtx.mid,hid:reviewCtx.hid,type:reviewCtx.type};
+  camReplaceDoc=d;lastSource='guide';openGuideCamera();
+}
+function reviewMore(){pendingUpload={mid:reviewCtx.mid,hid:reviewCtx.hid,type:reviewCtx.type};camReplaceDoc=null;lastSource='guide';openGuideCamera()}
+
+// ═══ G. 안내선 촬영 (앱 안 카메라) — 영상은 폰 안에서만 처리, 어디에도 저장·전송 안 함 ═══
+let camStream=null,camTrack=null,camCtx=null,camChain=Promise.resolve(),camShots=0,camFocusIv=null,camTorchOn=false,camBusy=false;
+// ═══ 기울기 센서: 셔터 순간 폰이 옆으로 눕혀져 있으면 사진을 그만큼 돌려서 저장 ═══
+// (자동 회전이 꺼져 있으면 화면은 세로로 고정되어 있어서, 센서로만 알 수 있음)
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let tiltG=null,tiltOn=false;
+function onMotion(e){
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null||a.y==null)return;
+  let x=a.x,y=a.y;if(IS_IOS){x=-x;y=-y} // 아이폰은 부호가 반대
+  tiltG=tiltG?{x:tiltG.x*0.6+x*0.4,y:tiltG.y*0.6+y*0.4}:{x,y}; // 손떨림 완화
+  // 폰을 옆으로 돌리는 순간(아직 기울어 있을 때) 어느 쪽으로 돌렸는지 기억 → 평평하게 내려 찍어도 유지
+  const gx=tiltG.x,gy=tiltG.y;
+  if(Math.hypot(gx,gy)>3&&Math.abs(gx)>Math.abs(gy)*1.3){
+    const side=gx<0?'left':'right'; // 시계 방향으로 돌림 → 화면 왼쪽이 위 / 반시계 → 오른쪽이 위
+    if(side!==camSide){camSide=side;updateDocMark()}
+  }
+}
+// ═══ 가로/세로 문서 모드 ═══
+// 가로 문서를 세로 화면에서 찍으면 서류가 옆으로 눕게 됨 → 초록 띠(서류 윗부분) 위치대로 돌려서 저장
+let camDocMode='portrait',camSide='right'; // 기본: 오른쪽 띠 (촬영 버튼이 오른쪽인 가로 촬영 자세)
+function setDocMode(m){camDocMode=m;updateDocMark();layoutGuide()}
+function docSideways(){const screenPortrait=window.innerHeight>=window.innerWidth;return screenPortrait!==(camDocMode==='portrait')}
+function updateDocMark(){
+  const p=document.getElementById('cam-mode-p'),l=document.getElementById('cam-mode-l'),mk=document.getElementById('cam-mark');
+  if(p)p.className=camDocMode==='portrait'?'on':'';if(l)l.className=camDocMode==='landscape'?'on':'';
+  if(!mk)return;
+  const side=window.innerHeight>=window.innerWidth?camSide:'left';
+  mk.className='cam-mark '+(side==='right'?'r':'l')+(docSideways()?'':' hidden');
+}
+function computeRot(){
+  if(!docSideways())return 0;
+  if(window.innerWidth>window.innerHeight)return 90; // 화면이 가로로 돌아간 상태
+  return camSide==='right'?270:90;
+}
+function startTilt(){
+  if(tiltOn)return;tiltG=null;
+  const go=()=>{window.addEventListener('devicemotion',onMotion);tiltOn=true};
+  try{
+    // 아이폰: 버튼을 누른 그 순간에 권한 요청해야 함 (처음 한 번만 창이 뜸)
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+      DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});
+    }else go();
+  }catch(_){}
+}
+function stopTilt(){window.removeEventListener('devicemotion',onMotion);tiltOn=false;tiltG=null}
+
+async function openGuideCamera(){
+  const up=pendingUpload;if(!up)return;
+  camDocMode=up.type==='detail'?'landscape':'portrait';camSide='right';
+  startTilt();
+  camPhotoOff=false;camPhotoSettings=null;
+  camCtx={...up,replace:camReplaceDoc,added:[]};camReplaceDoc=null;camShots=0;camChain=Promise.resolve();
+  const pop=document.getElementById('cam-popup');pop.classList.remove('hidden');
+  document.getElementById('cam-err').classList.add('hidden');
+  document.getElementById('cam-title').textContent=DOC_NAME[up.type]+(camCtx.replace?' 다시 찍기':' 촬영');
+  document.getElementById('cam-last-img').classList.add('hidden');
+  document.getElementById('cam-count').classList.add('hidden');
+  document.getElementById('cam-focus').classList.add('hidden');
+  document.getElementById('cam-torch').classList.add('hidden');document.getElementById('cam-torch-sp').classList.remove('hidden');
+  layoutGuide();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camError('이 브라우저는 앱 안 카메라를 지원하지 않습니다.');return}
+  camRestarts=[];
+  await startCamStream(true);
+}
+// ═══ 카메라 켜기 (처음 + 멈췄을 때 다시 켜기 공용) ═══
+// 아이폰 사파리는 4K로 열면 메모리가 부족해 카메라가 멈추거나 페이지가 꺼짐 → 아이폰은 1080p
+const CAM_RES=IS_IOS?{width:{ideal:1920},height:{ideal:1080}}:{width:{ideal:3840},height:{ideal:2160}};
+let camRestarts=[],camRestarting=false,camLastT=-1,camStall=0,camTimeMoves=false;
+async function startCamStream(first){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},...CAM_RES}});
+  }catch(e){
+    if(first)camError(e&&e.name==='NotAllowedError'?'카메라 권한이 거부되었습니다.<br>브라우저 설정에서 카메라를 허용하거나<br>아래 기본 카메라를 이용해주세요.':'카메라를 시작하지 못했습니다.');
+    else camError('카메라가 계속 멈춰요.<br>아래 <b>기본 카메라로 찍기</b>를 이용해주세요.<br><small>지금까지 찍은 사진은 그대로 있어요</small>');
+    return false;
+  }
+  if(document.getElementById('cam-popup').classList.contains('hidden')){stopCamStream();return false}
+  camTrack=camStream.getVideoTracks()[0];
+  // 다른 앱·전화·권한창 등으로 카메라가 끊기면 감지
+  camTrack.addEventListener('ended',()=>{if(camStream)restartCam('ended')});
+  camTrack.addEventListener('mute',()=>setCamPaused(true));
+  camTrack.addEventListener('unmute',()=>setCamPaused(false));
+  const v=document.getElementById('cam-video');v.srcObject=camStream;try{await v.play()}catch(_){}
+  camLastT=-1;camStall=0;camTimeMoves=false;setCamPaused(!!camTrack.muted);
+  try{await camTrack.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}
+  try{const cap=camTrack.getCapabilities&&camTrack.getCapabilities();if(cap&&cap.torch){document.getElementById('cam-torch').classList.remove('hidden');document.getElementById('cam-torch-sp').classList.add('hidden')}}catch(_){}
+  if(camFocusIv)clearInterval(camFocusIv);
+  camFocusIv=setInterval(updateCamFocus,IS_IOS?1200:700); // 아이폰은 검사 횟수를 줄여 부담 완화
+  return true;
+}
+// 카메라가 멈췄는지: 트랙이 끊겼거나, 영상 시간이 2초 넘게 안 흐르면 멈춘 것으로 봄
+function camLive(){
+  const v=document.getElementById('cam-video');
+  return !!(camTrack&&camTrack.readyState==='live'&&!camTrack.muted&&v&&v.videoWidth&&v.readyState>=2&&!camRestarting&&camStall<2);
+}
+function setCamPaused(on){
+  const t=document.getElementById('cam-tip'),b=document.getElementById('cam-shutter');
+  if(on){if(t)t.textContent='⏳ 카메라를 다시 켜는 중... 잠시만요';if(b){b.style.opacity='.45'}}
+  else{if(b&&!camBusy)b.style.opacity='';layoutGuide()}
+}
+async function restartCam(why){
+  if(camRestarting||!camCtx)return;
+  const now=Date.now();camRestarts=camRestarts.filter(t=>now-t<20000);camRestarts.push(now);
+  console.log('카메라 다시 켜기:',why);
+  camRestarting=true;setCamPaused(true);
+  if(camFocusIv){clearInterval(camFocusIv);camFocusIv=null}
+  if(camStream){const st=camStream;camStream=null;st.getTracks().forEach(t=>t.stop())}
+  camTrack=null;const v=document.getElementById('cam-video');if(v)v.srcObject=null;
+  if(camRestarts.length>3){camRestarting=false;camError('카메라가 계속 멈춰요.<br>아래 <b>기본 카메라로 찍기</b>를 이용해주세요.<br><small>지금까지 찍은 사진은 그대로 있어요</small>');return}
+  await new Promise(r=>setTimeout(r,300));
+  const ok=await startCamStream(false);
+  camRestarting=false;if(ok)setCamPaused(false);
+}
+// 찍힌 사진이 새까만지 (카메라가 멈춘 순간 찍히면 검은 화면이 저장됨)
+function isBlackCanvas(c){
+  try{
+    const t=document.createElement('canvas');t.width=24;t.height=24;const x=t.getContext('2d');x.drawImage(c,0,0,24,24);
+    const d=x.getImageData(0,0,24,24).data;t.width=0;t.height=0;let sum=0,mx=0;
+    for(let i=0;i<d.length;i+=4){const l=d[i]*.299+d[i+1]*.587+d[i+2]*.114;sum+=l;if(l>mx)mx=l}
+    return sum/(d.length/4)<14&&mx<45;
+  }catch(_){return false}
+}
+function camError(msg){document.getElementById('cam-err-msg').innerHTML=msg;document.getElementById('cam-err').classList.remove('hidden')}
+function camFallbackNative(){const c=camCtx;closeGuideCamera(true);if(c){pendingUpload={mid:c.mid,hid:c.hid,type:c.type};lastSource='camera';document.getElementById('cameraInput').click()}}
+function stopCamStream(){
+  stopTilt();
+  if(camFocusIv){clearInterval(camFocusIv);camFocusIv=null}
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+  camTrack=null;camTorchOn=false;camRestarting=false;
+  const v=document.getElementById('cam-video');if(v)v.srcObject=null;
+}
+function layoutGuide(){
+  const pop=document.getElementById('cam-popup');if(pop.classList.contains('hidden'))return;
+  const W=window.innerWidth,H=window.innerHeight,land=W>H;
+  const area=land?{x:0,y:92,w:W-110,h:H-92}:{x:0,y:104,w:W,h:H-104-120};
+  const md=document.getElementById('cam-mode');if(md)md.style.top=(land?48:58)+'px',md.style.left=(land?(W-110)/2:W/2)+'px';
+  const r=1.414; // A4: 긴 변/짧은 변
+  let gw,gh;
+  const f=docSideways()?0.76:0.88; // 가로 문서 모드: 바깥 안내 문구 자리만큼 작게
+  if(land){gh=area.h*0.88;gw=gh*r;if(gw>area.w*f){gw=area.w*f;gh=gw/r}}
+  else{gw=area.w*f;gh=gw*r;if(gh>area.h*0.92){gh=area.h*0.92;gw=gh/r}}
+  const g=document.getElementById('cam-guide');
+  g.style.width=gw+'px';g.style.height=gh+'px';
+  g.style.left=(area.x+(area.w-gw)/2)+'px';g.style.top=(area.y+(area.h-gh)/2)+'px';
+  const tip=document.getElementById('cam-tip');
+  tip.style.top=(area.y+(area.h-gh)/2+gh-38)+'px';tip.style.left=(area.x+area.w/2)+'px';
+  updateDocMark();
+  tip.textContent=docSideways()?'서류 윗변을 초록 선에 맞춰주세요':'서류 네 귀퉁이를 초록 모서리에 맞춰주세요';
+}
+window.addEventListener('resize',()=>setTimeout(layoutGuide,120));
+function updateCamFocus(){
+  const v=document.getElementById('cam-video');if(!v)return;
+  // 멈춤 감시: 영상 시간이 안 흐르면 카운트 → 2번 연속(약 2초)이면 카메라 다시 켜기
+  if(camTrack&&!camRestarting){
+    if(camTrack.readyState==='ended'){restartCam('ended');return}
+    const t=v.currentTime;
+    if(camLastT>=0&&t!==camLastT)camTimeMoves=true; // 영상 시간이 흐르는 브라우저에서만 '시간 멈춤'으로 판단
+    if(camTrack.muted||!v.videoWidth||(camTimeMoves&&t===camLastT))camStall++;else camStall=0;
+    camLastT=t;
+    if(camStall>=2){setCamPaused(true);if(camStall>=(IS_IOS?3:4))restartCam('stall');return}
+  }
+  if(!v.videoWidth)return;
+  try{
+    const sc=Math.min(1,1000/Math.min(v.videoWidth,v.videoHeight));
+    const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    const sv=sharpnessScore(c);c.width=0;c.height=0;
+    const f=document.getElementById('cam-focus');f.classList.remove('hidden');
+    if(sv>=BLUR_THRESHOLD){f.textContent='● 선명해요';f.style.color='#6EE7B7'}else{f.textContent='● 흔들려요 · 잠시 멈추세요';f.style.color='#FCA5A5'}
+  }catch(_){}
+}
+async function toggleTorch(){if(!camTrack)return;try{camTorchOn=!camTorchOn;await camTrack.applyConstraints({advanced:[{torch:camTorchOn}]})}catch(_){camTorchOn=false}}
+let camPending=null,camPhotoOff=false;
+// 화면의 안내선 영역을 영상 기준 비율(0~1)로 계산 (여유분 없이 안내선 그대로)
+function guideRectNorm(v){
+  const vw=v.videoWidth,vh=v.videoHeight,vr=v.getBoundingClientRect(),gr=document.getElementById('cam-guide').getBoundingClientRect();
+  const sc=Math.max(vr.width/vw,vr.height/vh),offX=vr.left+(vr.width-vw*sc)/2,offY=vr.top+(vr.height-vh*sc)/2;
+  const mx=-2,my=-2; // 여유분 없음: 흰 테두리 안쪽 선 기준으로 딱 맞춰 자름
+  let x0=(gr.left-mx-offX)/sc/vw,y0=(gr.top-my-offY)/sc/vh,x1=(gr.right+mx-offX)/sc/vw,y1=(gr.bottom+my-offY)/sc/vh;
+  x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(1,x1);y1=Math.min(1,y1);
+  if(!(x1-x0>0.1&&y1-y0>0.1))return{x:0,y:0,w:1,h:1,va:vw/vh,vw,vh};
+  return{x:x0,y:y0,w:x1-x0,h:y1-y0,va:vw/vh,vw,vh};
+}
+// 안내선 밖으로 사방 8% 여유를 더한 영역 + 그 안에서 안내선의 위치(inner)
+const CAM_PAD=0.08,CAM_MAX=2784; // 2784 = 2400 × 1.16 (여유가 붙어도 서류 해상도는 그대로)
+function padRect(r){
+  const x0=Math.max(0,r.x-r.w*CAM_PAD),y0=Math.max(0,r.y-r.h*CAM_PAD),x1=Math.min(1,r.x+r.w*(1+CAM_PAD)),y1=Math.min(1,r.y+r.h*(1+CAM_PAD)),w=x1-x0,h=y1-y0;
+  return{...r,x:x0,y:y0,w,h,inner:{x:(r.x-x0)/w,y:(r.y-y0)/h,w:r.w/w,h:r.h/h}};
+}
+function cropToCanvas(src,SW,SH,r){
+  // src 안에서 r(정규화) 영역을 잘라 긴 변 CAM_MAX 이하로
+  let sx=r.x*SW,sy=r.y*SH,sw=r.w*SW,sh=r.h*SH;
+  const s=Math.min(1,CAM_MAX/Math.max(sw,sh));
+  const c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
+  return c;
+}
+let camPhotoSettings=null;
+async function capturePhotoCanvas(r){
+  // 폰 카메라의 '사진 찍기' 기능 사용. 단, 결과가 동영상 화면보다 해상도가 낮으면 쓰지 않음
+  // 아이폰은 takePhoto를 부르면 카메라가 꺼지고 화면이 까매짐 → 쓰지 않고 영상 화면을 그대로 저장
+  if(IS_IOS||camPhotoOff||typeof ImageCapture==='undefined'||!camTrack)return null;
+  const timeout=ms=>new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms));
+  try{
+    const ic=new ImageCapture(camTrack);
+    // 기본값이 저해상도인 폰이 있어 최대 해상도를 명시적으로 요청
+    if(camPhotoSettings===null){
+      camPhotoSettings={};
+      try{const pc=await Promise.race([ic.getPhotoCapabilities(),timeout(2000)]);
+        if(pc&&pc.imageWidth&&pc.imageWidth.max&&pc.imageHeight&&pc.imageHeight.max)camPhotoSettings={imageWidth:pc.imageWidth.max,imageHeight:pc.imageHeight.max}}catch(_){}
+    }
+    let blob;
+    try{blob=await Promise.race([ic.takePhoto(camPhotoSettings),timeout(6000)])}
+    catch(e){if(Object.keys(camPhotoSettings).length){camPhotoSettings={};blob=await Promise.race([ic.takePhoto(),timeout(6000)])}else throw e}
+    const bmp=await createImageBitmap(blob);
+    const PW=bmp.width,PH=bmp.height,pa=PW/PH;
+    // 영상과 사진의 가로/세로 방향이 다르면 위치 계산이 어긋나므로 포기
+    if((PW>PH)!==(r.va>1)){bmp.close&&bmp.close();camPhotoOff=true;return null}
+    // 영상은 사진의 가운데를 잘라낸 화면이라고 보고 위치를 환산
+    let ox=0,oy=0,vw=PW,vh=PH;
+    if(pa>r.va){vw=PH*r.va;ox=(PW-vw)/2}else{vh=PW/r.va;oy=(PH-vh)/2}
+    const rr={x:(ox+r.x*vw)/PW,y:(oy+r.y*vh)/PH,w:r.w*vw/PW,h:r.h*vh/PH};
+    // 사진에서 잘라낼 크기가 동영상에서 잘라낼 크기보다 작으면 → 화질이 오히려 떨어지므로 동영상 사용
+    const photoPx=rr.w*PW*rr.h*PH,videoPx=r.w*r.vw*r.h*r.vh;
+    if(photoPx<videoPx*1.15){bmp.close&&bmp.close();camPhotoOff=true;console.log('사진 해상도가 낮아 영상 캡처 사용',PW,PH);return null}
+    const c=cropToCanvas(bmp,PW,PH,rr);bmp.close&&bmp.close();
+    return c;
+  }catch(e){console.log('takePhoto 미지원 → 영상 캡처 사용:',e&&e.name);camPhotoOff=true;return null}
+}
+function setShutterBusy(on){const b=document.getElementById('cam-shutter');if(b){b.style.opacity=on?'.45':'';b.disabled=!!on}const t=document.getElementById('cam-tip');if(t&&on)t.textContent='📸 저장 중... 잠시 그대로 들고 계세요'}
+async function camShoot(){
+  const v=document.getElementById('cam-video');if(camBusy||!v||!camCtx)return;
+  if(!camLive()){showToast('카메라가 잠시 멈췄어요<br>화면이 다시 보이면 찍어주세요',2200);if(!camRestarting)restartCam('shutter');return}
+  camBusy=true;
+  const fl=document.getElementById('cam-flash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0'});
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
+  const r=padRect(guideRectNorm(v));
+  const rot=computeRot(),guide=rotRect(r.inner,rot); // 가로 문서 모드 + 초록 띠 위치 기준
+  const ctx=camCtx,replace=ctx.replace;
+  if(replace)ctx.replace=null; // 다시 찍기는 한 장만 교체
+  setShutterBusy(true);
+  camPending=(async()=>{
+    let c=await capturePhotoCanvas(r),fromPhoto=!!c;
+    if(!c)c=cropToCanvas(v,v.videoWidth,v.videoHeight,r);
+    if(isBlackCanvas(c)){
+      c.width=0;c.height=0;
+      showToast('⚠ 화면이 까맣게 찍혀서 저장하지 않았어요<br>카메라가 다시 보이면 한 번 더 찍어주세요',3000);
+      if(replace)ctx.replace=replace; // 다시 찍기 대상 유지
+      restartCam('black');return false;
+    }
+    if(rot){const rc=rotateCanvas(c,rot);c.width=0;c.height=0;c=rc}
+    const thumb=document.createElement('canvas');const ts=120/Math.max(c.width,c.height);thumb.width=Math.round(c.width*ts);thumb.height=Math.round(c.height*ts);thumb.getContext('2d').drawImage(c,0,0,thumb.width,thumb.height);
+    const li=document.getElementById('cam-last-img');li.src=thumb.toDataURL('image/jpeg',.7);li.classList.remove('hidden');thumb.width=0;
+    camShots++;const cc=document.getElementById('cam-count');cc.textContent=camShots;cc.classList.remove('hidden');
+    const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.97));
+    c.width=0;c.height=0;
+    if(!blob)return;
+    // 영상 캡처는 원래 무르니 조금 더, 사진 모드는 아주 약하게만 선명 보정
+    const sharpen=fromPhoto?0.12:0.25;
+    camChain=camChain.then(()=>processImage(blob,{sharpen,guide})).then(res=>{
+      const m=members.find(x=>x.id===ctx.mid);const h=m&&m.hospitals.find(x=>x.id===ctx.hid);
+      if(!h||!res)return;
+      const arr=h.docs[ctx.type],at=replace?arr.indexOf(replace):-1;
+      if(at>=0){
+        arr.splice(at,1,res);freeDoc(replace);
+        if(reviewCtx){const k=reviewCtx.items.indexOf(replace);if(k>=0)reviewCtx.items[k]=res}
+      }else{arr.push(res);ctx.added.push(res)}
+    }).catch(e=>console.error('cam process',e));
+    return true;
+  })();
+  let saved=false;try{saved=await camPending}catch(e){console.error(e)}
+  camPending=null;camBusy=false;setShutterBusy(false);if(!camRestarting)layoutGuide();
+  if(replace&&saved)closeGuideCamera();
+}
+async function closeGuideCamera(skipWait){
+  if(camPending){try{await camPending}catch(_){}}
+  const shots=camShots,ctx=camCtx;
+  stopCamStream();
+  if(!skipWait&&shots>0){
+    const d=document.getElementById('cam-done');d.textContent='처리 중...';d.disabled=true;
+    const bar=document.getElementById('proc-bar');bar.classList.remove('hidden');document.getElementById('proc-text').textContent='사진 처리 중... ('+shots+'장)';
+    document.getElementById('cam-popup').classList.add('hidden');
+    try{await camChain}catch(_){}
+    bar.classList.add('hidden');d.textContent='완료';d.disabled=false;
+  }else document.getElementById('cam-popup').classList.add('hidden');
+  camCtx=null;camShots=0;
+  {const li=document.getElementById('cam-last-img');if(li){li.removeAttribute('src');li.classList.add('hidden')}}
+  render();checkSubmit();
+  if(!skipWait&&ctx){
+    if(ctx.added.length)openReview(ctx,ctx.added);
+    else if(reviewCtx)renderReview();
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&camStream)closeGuideCamera()});
+
+// ═══ D. 썸네일 꾹 눌러 끌어서 순서 바꾸기 (같은 서류 칸 안에서) ═══
+let dragSt=null,suppressThumbClickUntil=0;
+function thumbFromPoint(x,y){const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('.doc-thumb'):null}
+function dragDown(e,x,y){
+  const t=e.target.closest&&e.target.closest('.doc-thumb');if(!t||e.target.closest('.doc-thumb-del'))return;
+  dragSt={el:t,x0:x,y0:y,active:false,over:null,timer:setTimeout(()=>dragActivate(x,y),380)};
+}
+function dragActivate(x,y){
+  if(!dragSt)return;dragSt.active=true;
+  dragSt.el.classList.add('dragging');
+  const g=document.createElement('div');g.id='drag-ghost';g.innerHTML='<img src="'+dragSt.el.querySelector('img').src+'">';document.body.appendChild(g);
+  g.style.left=x+'px';g.style.top=y+'px';
+  if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
+}
+function dragMove(e,x,y){
+  if(!dragSt)return;
+  if(!dragSt.active){if(Math.hypot(x-dragSt.x0,y-dragSt.y0)>10){clearTimeout(dragSt.timer);dragSt=null}return}
+  if(e.cancelable)e.preventDefault();
+  const g=document.getElementById('drag-ghost');if(g){g.style.left=x+'px';g.style.top=y+'px'}
+  const o=thumbFromPoint(x,y);
+  if(dragSt.over&&dragSt.over!==o)dragSt.over.classList.remove('drop-target');
+  if(o&&o!==dragSt.el&&o.dataset.k===dragSt.el.dataset.k){o.classList.add('drop-target');dragSt.over=o}else dragSt.over=null;
+}
+function dragUp(e){
+  if(!dragSt)return;clearTimeout(dragSt.timer);
+  const st=dragSt;dragSt=null;
+  if(!st.active)return;
+  if(e.cancelable)e.preventDefault();
+  suppressThumbClickUntil=Date.now()+500;
+  const g=document.getElementById('drag-ghost');if(g)g.remove();
+  st.el.classList.remove('dragging');
+  if(st.over){
+    st.over.classList.remove('drop-target');
+    const [mid,hid,type]=st.el.dataset.k.split('|');const from=+st.el.dataset.i,to=+st.over.dataset.i;
+    const m=members.find(x=>x.id===+mid);const h=m&&m.hospitals.find(x=>x.id===+hid);
+    if(h){const arr=h.docs[type];const [it]=arr.splice(from,1);arr.splice(to,0,it);render();checkSubmit();showToast('순서를 바꿨어요 ('+(from+1)+'번 → '+(to+1)+'번)',1800)}
+  }
+}
+(function(){
+  const area=document.getElementById('members-area');
+  area.addEventListener('touchstart',e=>{if(e.touches.length===1)dragDown(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  document.addEventListener('touchmove',e=>{if(dragSt)dragMove(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+  document.addEventListener('touchend',dragUp,{passive:false});
+  document.addEventListener('touchcancel',dragUp);
+  area.addEventListener('mousedown',e=>{if(e.button===0)dragDown(e,e.clientX,e.clientY)});
+  document.addEventListener('mousemove',e=>{if(dragSt)dragMove(e,e.clientX,e.clientY)});
+  document.addEventListener('mouseup',dragUp);
+  area.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.doc-thumb'))e.preventDefault()});
+})();
+// ═══ 안내 · 업데이트 소식 ═══
+// 폰에 아무것도 저장하지 않음: 최신 업데이트 날짜로부터 7일 동안만 알림 띠·주황 점 표시
+// ▶ 업데이트할 때 맨 위에 한 줄 추가 (d: 날짜, t: 내용, b: 알림 띠 문구)
+const UPDATES=[
+  {d:'2026-12-23',t:'🌗 사진 속 <b>그림자를 자동으로 밝게</b> 펴드려요 · 가장자리 글자가 잘렸으면 사진을 눌러 <b>모서리를 바깥으로 넓히면</b> 되살릴 수 있어요',b:'<b>그림자</b>는 자동으로 밝게 · 잘린 가장자리는 사진을 눌러 <b>되살릴 수 있어요</b>'},
+  {d:'2026-12-23',t:'📎 <b>누락서류</b>는 이제 빠진 서류만 첨부하면 보낼 수 있어요 · 아이폰 촬영을 더 안정적으로 고쳤어요 · 사번은 숫자 6자리로 확인해요',b:'<b>누락서류</b>는 빠진 서류만 보내면 돼요 · 아이폰 촬영도 개선했어요'},
+  {d:'2026-12-11',t:'📷 <b>아이폰에서 카메라가 멈추거나 화면이 꺼지던 문제</b>를 고쳤어요 · 까맣게 찍힌 사진은 저장하지 않고 다시 찍도록 알려드려요',b:'아이폰 <b>카메라 멈춤 문제</b>를 고쳤어요'},
+  {d:'2026-11-11',t:'▶ <b>사용방법</b> 버튼으로 움직이는 설명을 볼 수 있어요 · 병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요',b:'병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요'},
+  {d:'2026-11-05',t:'⚠️ [전송]을 누르면 <b>SHRS 의료비 신청</b> 여부를 확인해요 — 이 앱은 서류 제출용이라 SHRS 신청을 따로 해야 해요',b:'이 앱은 <b>서류 제출용</b>이에요 · <b>SHRS 의료비 신청</b>도 꼭 해주세요'},
+  {d:'2026-10-27',t:'📥 전송 완료 화면에서 <b>보낸 PDF를 내 폰에 저장</b>할 수 있어요 (보험 청구 등)',b:'<b>보낸 PDF</b>를 내 폰에 저장할 수 있어요'},
+];
+const UPDATE_SHOW_DAYS=7;
+function updateIsFresh(){
+  const d=UPDATES[0]&&UPDATES[0].d;if(!d)return false;
+  const [y,m,dd]=d.split('-').map(Number);const start=new Date(y,m-1,dd);
+  const days=(Date.now()-start.getTime())/86400000;
+  return days>=0&&days<UPDATE_SHOW_DAYS;
+}
+function renderUpdates(){
+  const fresh=updateIsFresh();
+  document.getElementById('gd-p-update').innerHTML=UPDATES.map((u,i)=>{const [,m,d]=u.d.split('-');return `<div class="gd-up"><div class="d">${+m}.${d}${i===0&&fresh?'<span class="nw">NEW</span>':''}</div><div class="t">${u.t}</div></div>`}).join('')+
+    '<div class="gd-note">새 업데이트가 생기면 1주일 동안 화면 맨 위에 주황색 알림으로 알려드려요.</div>';
+  document.getElementById('gd-dot').classList.toggle('hidden',!fresh);
+  const bn=document.getElementById('upd-banner');
+  if(fresh&&UPDATES[0].b){document.getElementById('upd-banner-text').innerHTML=UPDATES[0].b;bn.classList.remove('hidden')}else bn.classList.add('hidden');
+}
+function openGuide(t){document.getElementById('guide-popup').classList.remove('hidden');guideTab(t||'guide');if(t==='update')document.getElementById('upd-banner').classList.add('hidden')}
+function closeGuide(){document.getElementById('guide-popup').classList.add('hidden')}
+function guideTab(t){document.getElementById('gd-title').textContent=t==='update'?'🆕 업데이트 내역':'📋 의료비 안내';['guide','update'].forEach(k=>document.getElementById('gd-p-'+k).classList.toggle('on',k===t))}
+function closeSubmitConfirm(){document.getElementById('confirm-popup').classList.add('hidden')}
+
+// 서버 응답을 실제로 읽어서 저장 성공 여부를 확인한다.
+// text/plain 본문 = '단순 요청'이라 CORS 사전요청(OPTIONS) 없이 Apps Script로 바로 간다.
+// (주의: xhr.upload에 이벤트를 달면 사전요청이 생겨 실패하므로 달지 않는다)
+function postAndVerify(bodyStr){
+  return new Promise(resolve=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST',APPS_SCRIPT_URL,true);
+    xhr.setRequestHeader('Content-Type','text/plain;charset=utf-8');
+    xhr.timeout=300000;
+    xhr.onload=()=>{
+      let j=null;try{j=JSON.parse(xhr.responseText)}catch(_){}
+      if(xhr.status===200&&j&&j.success===true)resolve({ok:true,res:j});
+      else resolve({ok:false,code:j&&j.code||'',why:j&&j.message?('서버 오류 · '+String(j.message).slice(0,160)):('응답 코드 '+xhr.status)});
+    };
+    xhr.onerror=()=>resolve({ok:false,why:'네트워크 연결 실패'});
+    xhr.ontimeout=()=>resolve({ok:false,why:'응답 시간 초과'});
+    try{xhr.send(bodyStr)}catch(e){resolve({ok:false,why:'전송 시작 실패'})}
+  });
+}
+
+async function doSubmit(){
+  if(submitBusy)return;
+  const empId=sanitizeId(document.getElementById('empId').value),empName=sanitize(document.getElementById('empName').value);
+  const allItems=collectAllImages();if(!empId||!empName||allItems.length===0)return;
+  submitBusy=true;
+  const btn=document.getElementById('submit-btn'),txt=document.getElementById('submit-text');
+  btn.disabled=true;
+  try{
+    if(!pendingPayload||pendingPayload.key!==payloadKey(empId,empName,allItems)){
+      txt.innerHTML='<span class="spinner-w"></span> PDF 생성 중... ('+allItems.length+'장)';
+      await new Promise(r=>setTimeout(r,200));
+      const stampedImages=[];
+      for(let si=0;si<allItems.length;si++){
+        txt.innerHTML='<span class="spinner-w"></span> 보정 중... ('+(si+1)+'/'+allItems.length+')';
+        const item=allItems[si];
+        const st=await stampBanner(item.img,item.memberLabel,item.hospitalName,(item.visit?item.visit+'  |  ':'')+item.docType,allItems.length);
+        if(!st)throw Object.assign(new Error('stamp'),{userMsg:'사진 '+(si+1)+'번을 읽지 못했어요. 그 사진을 지우고 다시 찍어주세요.'});
+        st.kind=item.kind; // 쪽별 서류 종류 (담당자 추출기용)
+        stampedImages.push(st);
+      }
+      const pdfImages=stampedImages.map(img=>({jpeg:img.jpeg,w:img.width,h:img.height,kind:img.kind}));stampedImages.length=0;
+      const pdfBytes=buildPDF(pdfImages,empId,empName);
+      // 이어 올리기로 사실상 제한 없음. 폰 메모리 보호용 상한(약 280MB, 300장 이상)만 둠
+      if(pdfBytes.length>280*1024*1024){
+        const mb=Math.round(pdfBytes.length/1024/1024);
+        throw Object.assign(new Error('too_big'),{userMsg:'서류가 너무 많아 보낼 수 없어요 (약 '+mb+'MB). 등기로 제출해 주세요.'});
+      }
+      const pdfBase64=u8ToB64(pdfBytes);
+      const typeLabel=submitType==='new'?'신규서류':'누락서류';
+      const submitId=makeSubmitId();
+      pendingPayload={blob:new Blob([pdfBytes],{type:'application/pdf'}),submitId,size:pdfBytes.length,key:payloadKey(empId,empName,allItems),meta:{empId,empName,typeLabel,submitId,pageCount:allItems.length},b64:pdfBase64};
+    }
+    let r;
+    const P=pendingPayload;
+    const single=P.b64.length<=SINGLE_MAX;
+    const total=single?1:Math.ceil(P.b64.length/CHUNK);
+    // 실제 전송량은 (보안상) 실시간으로 알 수 없어서, 조각이 끝날 때마다 속도를 재고
+    // 그 사이를 예상 시간에 맞춰 1%씩 채움. 완료 응답 전에는 그 조각 몫의 95%에서 멈춤.
+    const segLen=single?P.b64.length:CHUNK;
+    let seg=0,segStart=Date.now(),expMs=1500+segLen/(600*1024)*1000,shown=0;
+    const tick=()=>{
+      const f=Math.min(0.95,1-Math.exp(-(Date.now()-segStart)/expMs));
+      const target=Math.min(99,(seg+f)/total*100);
+      if(target>shown)shown=Math.min(target,shown+1.5); // 한 번에 크게 튀지 않게
+      txt.innerHTML='<span class="spinner-w"></span> 전송 중... '+Math.floor(shown)+'% <span style="font-size:11px;opacity:.8">(화면을 끄지 마세요)</span>';
+    };
+    tick();const iv=setInterval(tick,150);
+    const segDone=()=>{const took=Date.now()-segStart;expMs=Math.max(800,took);seg++;segStart=Date.now()};
+    if(single){
+      // 작은 파일: 한 번에 전송
+      r=await postAndVerify(JSON.stringify({...P.meta,pdfData:P.b64}));
+    }else{
+      // 큰 파일: 조각으로 나눠 보내고, 구글 쪽에서 PDF 1개로 합침
+      for(let i=0;i<total;i++){
+        r=await postAndVerify(JSON.stringify({...P.meta,chunkIndex:i,chunkTotal:total,totalBytes:P.size,chunk:P.b64.slice(i*CHUNK,(i+1)*CHUNK)}));
+        if(!r.ok||(r.res&&r.res.dup))break;
+        segDone();
+      }
+    }
+    clearInterval(iv);
+    if(r&&r.ok){txt.innerHTML='<span class="spinner-w"></span> 전송 중... 100%';await new Promise(z=>setTimeout(z,250))}
+    if(!r.ok&&r.code==='STORAGE_FULL'){
+      showStorageFull();
+      txt.textContent='다시 전송하기';btn.disabled=false;checkSubmit();
+    }else if(r.ok){
+      document.getElementById('complete-receipt').textContent=P.submitId;
+      myPdf={blob:P.blob,name:'MedicalClaim_'+P.submitId+'.pdf'};
+      pendingPayload=null;
+      document.getElementById('complete-name').textContent=empId+' '+empName;
+      sentThisVisit++;resendNoted=false;
+      document.getElementById('complete-popup').classList.remove('hidden');
+    }else{
+      document.getElementById('fail-detail').textContent='사유: '+r.why;
+      document.getElementById('fail-popup').classList.remove('hidden');
+      txt.textContent='다시 전송하기';
+      btn.disabled=false;checkSubmit();
+    }
+  }catch(err){
+    console.error(err);
+    document.getElementById('fail-detail').textContent=err&&err.userMsg?err.userMsg:'사유: PDF 생성 오류';
+    document.getElementById('fail-popup').classList.remove('hidden');
+    txt.textContent='다시 전송하기';
+    btn.disabled=false;checkSubmit();
+  }finally{submitBusy=false}
+}
+// 내용이 바뀌지 않았으면 이미 만든 PDF를 재사용 (재전송 시 동일 접수번호 유지)
+function payloadKey(empId,empName,items){return empId+'|'+empName+'|'+submitType+'|'+items.map(i=>i.img.id+':'+i.hospitalName+':'+i.visit+':'+i.docType+':'+i.memberLabel+':'+(i.img.ver||0)).join(',')}
+// 전송 크기: 약 30MB 이하는 한 번에, 그보다 크면 10MB(텍스트 기준) 조각으로
+// CHUNK(글자 수) = 10MB → 실제 7,864,320바이트 = 구글 이어 올리기 단위(256KB)의 30배. Apps Script의 CHUNK_BYTES와 반드시 같아야 함
+let SINGLE_MAX=40*1024*1024,CHUNK=10*1024*1024;
+
+// ═══ 담당자 저장 공간 가득 참 안내 ═══
+function showStorageFull(){document.getElementById('storage-popup').classList.remove('hidden')}
+// 앱을 열 때 미리 확인 → 사진 찍기 전에 알려줌 (구 버전 서버는 응답에 full이 없어 그냥 넘어감)
+function checkServerStatus(){
+  try{
+    const xhr=new XMLHttpRequest();
+    xhr.open('GET',APPS_SCRIPT_URL+'?check=1',true);xhr.timeout=15000;
+    xhr.onload=()=>{try{const j=JSON.parse(xhr.responseText);if(j&&j.full===true)showStorageFull()}catch(_){}};
+    xhr.send();
+  }catch(_){}
+}
+// 접수번호: 날짜(MMDD) + 헷갈리는 글자(0/O/1/I) 뺀 4자리. 재전송 시에도 같은 번호 유지
+function makeSubmitId(){
+  const d=new Date(),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(4);crypto.getRandomValues(r);
+  return String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Array.from(r,x=>A[x%A.length]).join('');
+}
+// 보낸 PDF를 본인 폰에 저장 (서버에서 꺼내오는 게 아니라, 방금 폰에서 만든 파일 그대로)
+function saveMyPdf(){
+  if(!myPdf||!myPdf.blob){showToast('저장할 파일이 없어요');return}
+  const url=URL.createObjectURL(myPdf.blob);
+  const a=document.createElement('a');a.href=url;a.download=myPdf.name;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  showToast('📥 다운로드 폴더에 저장했어요<br><span style="font-size:12px;font-weight:500">'+myPdf.name+'</span>',3500);
+}
+function retrySubmit(){document.getElementById('fail-popup').classList.add('hidden');doSubmit()}
+
+// ═══ 사용방법 애니메이션 (영상 파일 없이 화면 안에서 재생) ═══
+const HT_STEPS=[
+  {k:0,el:'ht-id',cap:'① <b>사번과 이름</b>을 입력해요',dur:2600},
+  {k:1,el:'ht-t1',cap:'② <b>병원명</b>을 쓰고 <b>최초신청 / 재진</b>을 골라요',dur:2800},
+  {k:2,el:'ht-b1',cap:'③ <b>📷 첨부</b>를 눌러 서류를 찍어요<small>진단서 → 영수증(약제비 포함) → 세부내역서</small>',dur:3200},
+  {k:3,el:null,warn:1,key:1,cap:'작성 중에는 <b>창을 닫지 마세요</b><small>30분 동안 안 쓰면 자동으로 지워져요</small>',dur:4600},
+  {k:3,el:'ht-add',key:1,cap:'④ 병원이 여러 곳이면 <b>+ 병원 추가</b><small>나눠 보내지 말고 한 번에!</small>',dur:4200},
+  {k:4,el:'ht-b2',key:1,cap:'새 병원 칸에 같은 방법으로 서류를 찍어요',dur:3200},
+  {k:5,el:'ht-addm',key:1,cap:'⑤ 가족 서류도 있으면 <b>+ 가족 추가</b><small>배우자·자녀 서류도 같은 방법으로, 한 번에!</small>',dur:4400},
+  {k:6,el:'ht-send',cap:'⑥ <b>[전송]은 한 번만</b> 누르면 끝<small>본인·가족, 모든 병원 서류가 PDF 1개로 보내져요</small>',dur:3200},
+  {k:7,el:null,cap:'✅ 완료! <b>SHRS 의료비 신청</b>도 꼭 해주세요',dur:3600},
+];
+let htStep=0,htTimers=[],htPaused=false;
+function htClear(){htTimers.forEach(clearTimeout);htTimers=[]}
+function htLater(fn,ms){htTimers.push(setTimeout(fn,ms))}
+function htState(k){
+  const g=id=>document.getElementById(id),fill=(id,on,t,ph)=>{const e=g(id);e.textContent=on?t:ph;e.classList.toggle('fill',on)};
+  fill('ht-id',k>=1,'123456','사번');fill('ht-nm',k>=1,'홍길동','이름');
+  fill('ht-h1',k>=2,'🏥 A내과','🏥 병원명');g('ht-t1').classList.toggle('on',k>=2);
+  const d=document.querySelectorAll('#ht-phone .ht-hosp:not(.h2) .ht-doc em');d.forEach((e,i)=>{e.style.transitionDelay=(k===3?i*350:0)+'ms';e.classList.toggle('on',k>=3)});
+  g('ht-add').classList.toggle('hot',k===3);
+  g('ht-hosp2').classList.toggle('open',k>=4);
+  fill('ht-h2',k>=5,'🏥 B정형외과','🏥 병원명');g('ht-t2').classList.toggle('on',k>=5);
+  const d2=document.querySelectorAll('#ht-hosp2 .ht-doc em');d2.forEach((e,i)=>{e.style.transitionDelay=(k===5?i*300:0)+'ms';e.classList.toggle('on',k>=5&&i>0)});
+  g('ht-addm').classList.toggle('hot',k===5);
+  g('ht-m2').classList.toggle('open',k>=6);
+  fill('ht-h3',k>=6,'🏥 C치과','🏥 병원명');g('ht-t3').classList.toggle('on',k>=6);
+  document.querySelectorAll('#ht-m2 .ht-doc em').forEach((e,i)=>{e.style.transitionDelay=(k===6?900+i*300:0)+'ms';e.classList.toggle('on',k>=6)});
+  g('ht-send').classList.toggle('ready',k>=3);
+  g('ht-done').classList.toggle('on',k>=7);
+}
+function htScrollTo(s){
+  const sc=document.getElementById('ht-scroll'),ph=document.getElementById('ht-phone');
+  const max=Math.max(0,sc.scrollHeight-ph.clientHeight);
+  let y=0;
+  if(s===4)y=Math.min(max,Math.max(0,document.getElementById('ht-hosp2').offsetTop-70));
+  if(s===5)y=Math.min(max,Math.max(0,document.getElementById('ht-addm').offsetTop-ph.clientHeight+70));
+  if(s>=6)y=max;
+  sc.style.transform='translateY('+(-y)+'px)';
+}
+function htFinger(id){
+  const f=document.getElementById('ht-finger');
+  if(!id){f.style.opacity=0;return}
+  const ph=document.getElementById('ht-phone').getBoundingClientRect(),r=document.getElementById(id).getBoundingClientRect();
+  f.style.opacity=1;f.style.transform='translate('+(r.left-ph.left+r.width/2-12)+'px,'+(r.top-ph.top+r.height/2-2)+'px)';
+}
+function howtoShow(s){
+  htClear();htStep=(s+HT_STEPS.length)%HT_STEPS.length;
+  const st=HT_STEPS[htStep],cap=document.getElementById('ht-cap');
+  cap.innerHTML='<div>'+st.cap+'</div>';cap.classList.toggle('key',!!st.key);
+  document.getElementById('ht-dots').innerHTML=HT_STEPS.map((_,i)=>'<i'+(i===htStep?' class="on"':'')+'></i>').join('');
+  const k=st.k;
+  document.getElementById('ht-warn').classList.toggle('on',!!st.warn);
+  htState(k);htScrollTo(k);
+  if(st.el){
+    htLater(()=>htFinger(st.el),k>=4?700:250);
+    htLater(()=>{const f=document.getElementById('ht-finger');f.classList.remove('tap');void f.offsetWidth;f.classList.add('tap');htState(k+1);if(k===3)htLater(()=>htScrollTo(4),350);if(k===5)htLater(()=>htScrollTo(6),750);if(k===6)htLater(()=>htFinger(null),350)},k>=4?1500:1100);
+  }else htFinger(null);
+  if(!htPaused)htLater(()=>howtoShow(htStep+1),st.dur);
+}
+function howtoGo(d){howtoShow(htStep+d)}
+function howtoPause(){htPaused=!htPaused;document.getElementById('ht-pause').textContent=htPaused?'▶ 재생':'⏸ 멈춤';if(htPaused)htClear();else howtoShow(htStep)}
+function howtoTab(t){
+  const app=t!=='home';
+  document.getElementById('ht-t-app').classList.toggle('on',app);document.getElementById('ht-t-home').classList.toggle('on',!app);
+  document.getElementById('ht-p-app').classList.toggle('hidden',!app);document.getElementById('ht-p-home').classList.toggle('hidden',app);
+  if(app){htPaused=false;document.getElementById('ht-pause').textContent='⏸ 멈춤';howtoShow(0)}
+  else{htClear();try{const u=navigator.userAgent,k=/iPhone|iPad|iPod/i.test(u)?'hs-ios':/SamsungBrowser/i.test(u)?'hs-samsung':/Android/i.test(u)?'hs-chrome':'';['hs-chrome','hs-samsung','hs-ios'].forEach(i=>{const e=document.getElementById(i);if(e)e.open=(i===k)})}catch(_){}}
+}
+function openHowto(t){document.getElementById('howto-popup').classList.remove('hidden');howtoTab(t||'app')}
+function closeHowto(){htClear();document.getElementById('howto-popup').classList.add('hidden')}
+
+// ═══ 나눠 보내기 방지 안내 ═══
+// 폰에 저장하지 않음: 이 화면이 열려 있는 동안만 기억 (새로고침·창 닫기 시 사라짐)
+let sentThisVisit=0,resendNoted=false,resendPick=null;
+function closeResend(){document.getElementById('resend-popup').classList.add('hidden');const a=resendPick;resendPick=null;if(a)openSourcePicker(a[0],a[1],a[2])}
+function nudgeAddHospital(){
+  const b=[...document.querySelectorAll('#members-container .add-btn, .add-btn')].filter(x=>!x.classList.contains('add-member-btn'));
+  if(!b.length)return;
+  b[0].scrollIntoView({behavior:'smooth',block:'center'});
+  b.forEach(x=>{x.classList.remove('nudge');void x.offsetWidth;x.classList.add('nudge')});
+  showToast('여기 <b>+ 병원 추가</b>를 눌러 다른 병원 서류를 더해주세요',3500);
+  setTimeout(()=>b.forEach(x=>x.classList.remove('nudge')),4500);
+}
+// 상단 영역 높이에 맞춰 사번·이름 칸 위치 조정 (버튼이 두 줄이 되어도 가려지지 않게)
+function syncHeaderHeight(){const h=document.querySelector('#main-screen .header'),b=document.querySelector('#main-screen .sticky-bar');if(h&&b&&h.offsetHeight)b.style.top=h.offsetHeight+'px'}
+window.addEventListener('resize',syncHeaderHeight);
+
+// ═══ 뒤로가기·새로고침 보호 (폰에 저장하지 않으므로, 실수로 나가면 사진이 모두 사라짐) ═══
+let backGuardOn=false,leavingNow=false;
+function isOpen(id){const e=document.getElementById(id);return !!e&&!e.classList.contains('hidden')}
+function hasDraft(){
+  if(!isOpen('main-screen')||isOpen('complete-popup'))return false;
+  try{return submitBusy||collectAllImages().length>0}catch(_){return false}
+}
+function armBackGuard(){if(backGuardOn)return;try{history.pushState({mediscan:1},'');backGuardOn=true}catch(_){}}
+function closeLeave(){document.getElementById('leave-popup').classList.add('hidden')}
+function leaveNow(){leavingNow=true;closeLeave();secureCleanup();backGuardOn=false;try{history.go(-2)}catch(_){}setTimeout(()=>{try{location.reload()}catch(_){}},400)}
+window.addEventListener('popstate',()=>{
+  if(leavingNow||!backGuardOn)return;
+  backGuardOn=false;
+  // 열려 있는 창이 있으면 그 창만 닫음
+  if(isOpen('howto-popup')){armBackGuard();closeHowto();return}
+  if(isOpen('leave-popup')){closeLeave();armBackGuard();return}
+  if(isOpen('del-popup')){armBackGuard();closeDel(false);return}
+  if(isOpen('cam-popup')){armBackGuard();closeGuideCamera();return}
+  if(isOpen('guide-popup')){armBackGuard();closeGuide();return}
+  if(isOpen('source-popup')){armBackGuard();closeSourcePicker();return}
+  if(submitBusy){armBackGuard();showToast('전송 중이에요 · 잠시만 기다려주세요',2500);return}
+  if(['resend-popup','crop-popup','review-popup','more-popup','family-popup','order-popup','shrs-popup','confirm-popup','storage-popup','fail-popup','complete-popup','privacy-popup'].some(isOpen)){armBackGuard();return}
+  if(hasDraft()){
+    armBackGuard();
+    document.getElementById('leave-count').textContent=collectAllImages().length+'장';
+    document.getElementById('leave-popup').classList.remove('hidden');
+    return;
+  }
+  history.back(); // 작성한 내용이 없으면 그대로 나감
+});
+window.addEventListener('beforeunload',e=>{
+  if(!leavingNow&&hasDraft()){e.preventDefault();e.returnValue='';return ''} // 새로고침·창 닫기 전 확인
+  secureCleanup();
+});
+window.addEventListener('pagehide',e=>{if(!e.persisted)secureCleanup()});
+
+// ═══ 입력 필드 이벤트 - 한글 IME 호환 + 다중 이벤트로 견고하게 ═══
+function setupInputHandlers(){
+  const empIdEl=document.getElementById('empId');
+  const empNameEl=document.getElementById('empName');
+  if(!empIdEl||!empNameEl)return;
+
+  // 사번: 숫자 6자리만 허용
+  const handleEmpId=()=>{
+    empIdEl.value=empIdEl.value.replace(/[^0-9]/g,'').slice(0,6);
+    checkSubmit();
+  };
+  ['input','change','keyup','blur','compositionend'].forEach(ev=>empIdEl.addEventListener(ev,handleEmpId));
+
+  // 이름: XSS 위험 문자 제거 (한글 입력 호환)
+  const handleEmpName=()=>{
+    empNameEl.value=empNameEl.value.replace(/[<>"'&\\\/]/g,'').slice(0,20);
+    checkSubmit();
+  };
+  ['input','change','keyup','blur','compositionend'].forEach(ev=>empNameEl.addEventListener(ev,handleEmpName));
+}
+// DOM 로딩 완료 후 핸들러 등록
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',setupInputHandlers);
+}else{
+  setupInputHandlers();
+}
+</script>
+</body>
+</html>
