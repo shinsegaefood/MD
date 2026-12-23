@@ -319,7 +319,7 @@ button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
 
     <div class="sticky-bar">
       <div class="sticky-row">
-        <input class="sticky-inp" type="text" inputmode="numeric" id="empId" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="사번" style="max-width:90px;">
+        <input class="sticky-inp" type="text" inputmode="numeric" id="empId" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="6" placeholder="사번 6자리" style="max-width:104px;">
         <input class="sticky-inp" type="text" id="empName" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름" style="max-width:80px;">
         <div class="sticky-type">
           <button class="sticky-type-btn active-new" id="type-new" onclick="setType('new')">🆕 신규서류</button>
@@ -496,6 +496,10 @@ button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
           <li>오른쪽 위 <b>⋮</b> (점 3개) 누르기</li>
           <li><b>설치 및 바로가기 만들기</b> 누르기</li>
           <li><b>[바로가기 만들기]</b> 누르기</li></ol></details>
+        <details id="hs-ios"><summary>아이폰 (사파리)</summary><ol>
+          <li><b>공유</b> 버튼(네모에서 위로 나가는 화살표) 누르기<br>안 보이면 <b>⋯</b>를 먼저 누르기</li>
+          <li>목록을 내려 <b>홈 화면에 추가</b> 누르기</li>
+          <li>오른쪽 위 <b>추가</b> 누르기</li></ol></details>
         <div style="font-size:11px;color:#9A3412;background:#FFF7ED;border-radius:8px;padding:8px 10px;margin-top:6px;line-height:1.5;">카카오톡에서 연 화면에서는 안 돼요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러주세요.</div>
       </div>
     </div>
@@ -563,6 +567,20 @@ button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
       <div style="margin-top:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font-size:12px;color:#64748B;line-height:1.55;">빠뜨린 서류를 더 보내는 거라면<br>위에서 <b style="color:#0F2940">[누락서류]</b>를 선택해주세요</div>
     </div>
     <div style="padding:16px;"><button onclick="closeResend()" style="width:100%;padding:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;font-family:inherit;">확인했어요</button></div>
+  </div>
+</div>
+
+<div id="del-popup" class="overlay hidden">
+  <div style="background:#fff;border-radius:18px;width:90%;max-width:360px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeUp .3s ease;">
+    <div style="padding:22px 22px 6px;text-align:center;">
+      <div style="font-size:30px;line-height:1;">🗑</div>
+      <div style="font-size:17px;font-weight:800;color:#1E293B;margin-top:10px;word-break:break-all;">'<span id="del-name"></span>' 칸을 지울까요?</div>
+      <div style="font-size:13.5px;color:#475569;line-height:1.6;margin-top:8px;">첨부한 사진 <b id="del-count" style="color:#DC2626">0장</b>도 함께 지워지고<br>되돌릴 수 없어요.</div>
+    </div>
+    <div style="padding:16px;display:flex;gap:8px;">
+      <button onclick="closeDel(false)" style="flex:1.5;padding:13px;font-size:14px;font-weight:700;color:#475569;background:#F1F5F9;border:none;border-radius:12px;font-family:inherit;">그대로 두기</button>
+      <button onclick="closeDel(true)" style="flex:1;padding:13px;font-size:14px;font-weight:800;color:#fff;background:#DC2626;border:none;border-radius:12px;font-family:inherit;">지우기</button>
+    </div>
   </div>
 </div>
 
@@ -739,7 +757,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 function makeHospital(){return{id:idC++,name:'',visitType:null,docs:{confirm:[],receipt:[],detail:[]}}}
-function initState(){members=[{id:idC++,label:'본인',isFamily:false,hospitals:[makeHospital()]}];submitType='new';setType('new');render();checkSubmit()}
+function initState(){members=[{id:idC++,label:'본인',isFamily:false,hospitals:[makeHospital()]}];setType('new')}
 
 function showScreen(id){['consent-screen','main-screen'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id))}
 function showPrivacyAlert(){document.getElementById('privacy-popup').classList.remove('hidden')}
@@ -749,16 +767,17 @@ function closeOrderPopup(){document.getElementById('order-popup').classList.add(
 function closeCompletePopup(){document.getElementById('complete-popup').classList.add('hidden');secureCleanup();releaseWakeLock();initState();document.getElementById('empId').value='';document.getElementById('empName').value='';document.getElementById('submit-text').textContent='PDF 변환 및 전송';checkSubmit()}
 
 function agreeAndStart(){showScreen('main-screen');syncHeaderHeight();armBackGuard();initState();checkServerStatus();renderUpdates();resetTimer();requestWakeLock();['mousedown','touchstart','keydown','scroll'].forEach(e=>window.addEventListener(e,resetTimer))}
-function resetTimer(){document.getElementById('timeout-warn').classList.add('hidden');if(warningTimer)clearTimeout(warningTimer);if(sessionTimer)clearTimeout(sessionTimer);warningTimer=setTimeout(()=>document.getElementById('timeout-warn').classList.remove('hidden'),SESSION_TIMEOUT_MS-60000);sessionTimer=setTimeout(()=>{secureCleanup();releaseWakeLock();initState();showScreen('consent-screen')},SESSION_TIMEOUT_MS)}
+function resetTimer(){document.getElementById('timeout-warn').classList.add('hidden');if(warningTimer)clearTimeout(warningTimer);if(sessionTimer)clearTimeout(sessionTimer);warningTimer=setTimeout(()=>document.getElementById('timeout-warn').classList.remove('hidden'),SESSION_TIMEOUT_MS-60000);sessionTimer=setTimeout(()=>{if(submitBusy){resetTimer();return} // 전송 중에는 지우지 않고 연장
+  secureCleanup();releaseWakeLock();initState();showScreen('consent-screen')},SESSION_TIMEOUT_MS)}
 function secureCleanup(){pendingPayload=null;myPdf=null;
   try{const li=document.getElementById('cam-last-img');if(li)li.removeAttribute('src');
     ['cf-body','cf-who'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=''});
     const cc=document.getElementById('crop-canvas');if(cc){cc.width=1;cc.height=1}
     const g=document.getElementById('drag-ghost');if(g)g.remove();
-    ['leave-popup','shrs-popup','confirm-popup','fail-popup','more-popup','crop-popup'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden')});
+    delAction=null;['del-popup','leave-popup','shrs-popup','confirm-popup','fail-popup','more-popup','crop-popup'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden')});
   }catch(_){}reviewCtx=null;try{document.getElementById('review-popup').classList.add('hidden');document.getElementById('rv-body').innerHTML=''}catch(_){}try{stopCamStream()}catch(_){}try{document.getElementById('cam-popup').classList.add('hidden')}catch(_){}for(const m of members)for(const h of m.hospitals)for(const t of['confirm','receipt','detail']){for(const d of h.docs[t])freeDoc(d);h.docs[t].length=0}}
 
-function setType(type){submitType=type;document.getElementById('type-new').className='sticky-type-btn'+(type==='new'?' active-new':'');document.getElementById('type-sup').className='sticky-type-btn'+(type==='supplement'?' active-sup':'')}
+function setType(type){submitType=type;document.getElementById('type-new').className='sticky-type-btn'+(type==='new'?' active-new':'');document.getElementById('type-sup').className='sticky-type-btn'+(type==='supplement'?' active-sup':'');render();checkSubmit()}
 
 function addMember(){
   const allLabels=['배우자','자녀1','자녀2','자녀3','자녀4','자녀5'];
@@ -775,6 +794,17 @@ function selectFamily(label){
   render();
 }
 function closeFamilyPopup(){document.getElementById('family-popup').classList.add('hidden')}
+// ═══ 사진이 들어 있는 가족·병원을 지울 때는 한 번 물어봄 ═══
+let delAction=null;
+const hospCount=h=>h.docs.confirm.length+h.docs.receipt.length+h.docs.detail.length;
+function askDelete(name,n,fn){
+  if(!n){fn();return}
+  delAction=fn;document.getElementById('del-name').textContent=name;document.getElementById('del-count').textContent=n+'장';
+  document.getElementById('del-popup').classList.remove('hidden');
+}
+function closeDel(yes){document.getElementById('del-popup').classList.add('hidden');const f=delAction;delAction=null;if(yes&&f)f()}
+function askRemoveMember(mid){const m=members.find(x=>x.id===mid);if(m)askDelete(m.label,m.hospitals.reduce((a,h)=>a+hospCount(h),0),()=>removeMember(mid))}
+function askRemoveHospital(mid,hid){const m=members.find(x=>x.id===mid),h=m&&m.hospitals.find(x=>x.id===hid);if(h)askDelete(h.name.trim()||'이 병원',hospCount(h),()=>removeHospital(mid,hid))}
 function removeMember(mid){const m=members.find(x=>x.id===mid);if(m)for(const h of m.hospitals)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t])freeDoc(d);members=members.filter(x=>x.id!==mid);render();checkSubmit()}
 function addHospital(mid){const m=members.find(x=>x.id===mid);if(m){m.hospitals.push(makeHospital());render()}}
 function removeHospital(mid,hid){const m=members.find(x=>x.id===mid);if(m&&m.hospitals.length>1){const h=m.hospitals.find(x=>x.id===hid);if(h)for(const t of['confirm','receipt','detail'])for(const d of h.docs[t])freeDoc(d);m.hospitals=m.hospitals.filter(x=>x.id!==hid);render();checkSubmit()}}
@@ -1165,7 +1195,7 @@ async function applyCrop(){
       outCanvas.width=outW;outCanvas.height=outH;
       outCanvas.getContext('2d').drawImage(cropCtx.img,minX,minY,outW,outH,0,0,outW,outH);
     }
-    applyScanEffect(outCanvas);
+    // 대비 보정은 첨부할 때 이미 한 번 했음 → 여기서 또 하면 연한 글씨·도장이 날아가므로 하지 않음
     const processed=await canvasToURL(outCanvas,0.95);
     const m=members.find(x=>x.id===cropCtx.mid);
     if(m){
@@ -1252,7 +1282,7 @@ async function handleFileInput(input){
   bar.classList.remove('hidden');
   const{mid,hid,type}=pendingUpload;
   const m=members.find(x=>x.id===mid);
-  let firstAddedIdx=-1;
+  let firstAddedIdx=-1;const added=[];
   if(m){
     const h=m.hospitals.find(x=>x.id===hid);
     if(h){
@@ -1264,7 +1294,7 @@ async function handleFileInput(input){
         // 세부내역서(가로 문서)를 갤러리에서 세로 사진으로 올리면 → 가로로 돌림
         // 방향: 촬영 버튼이 오른쪽인 자세(반시계로 눕힘) 기준. 틀리면 확인 화면에서 ↻
         if(type==='detail'&&lastSource==='gallery'&&r.height>r.width){try{await rotateDoc(r,270)}catch(_){}}
-        h.docs[type].push(r);
+        h.docs[type].push(r);added.push(r);
         if(firstAddedIdx===-1)firstAddedIdx=h.docs[type].length-1;
       }
       input.value='';
@@ -1272,7 +1302,6 @@ async function handleFileInput(input){
       render();checkSubmit();
       // 갤러리는 몇 장이든 확인 화면으로 (크게 보고 회전·수정·삭제)
       if(lastSource==='gallery'||files.length>1){
-        const added=h.docs[type].slice(-files.length).filter(Boolean);
         if(added.length)openReview({mid,hid,type},added);
       }
       // (비상용) 기본 카메라 1장 촬영 시 바로 영역 편집 화면
@@ -1297,16 +1326,16 @@ function render(){
   document.getElementById('members-area').innerHTML=members.map(m=>{
     const isF=m.isFamily;
     return`<div class="member-card ${isF?'family':''}">
-      <div class="member-header"><span class="member-badge ${isF?'family':''}">${m.label}</span>${isF?`<button class="member-del" onclick="removeMember(${m.id})">✕</button>`:''}</div>
+      <div class="member-header"><span class="member-badge ${isF?'family':''}">${m.label}</span>${isF?`<button class="member-del" onclick="askRemoveMember(${m.id})">✕</button>`:''}</div>
       ${!isF?'<div style="font-size:12px;color:#1E40AF;background:#EFF6FF;padding:6px 10px;border-radius:8px;margin-bottom:10px;line-height:1.5;border:1px solid #BFDBFE;">💡 병원별로 <b>최초신청</b> 또는 <b>재진</b>을 선택해주세요</div>':''}
       ${m.hospitals.map(h=>`<div class="hospital-card" id="hc-${h.id}">
-        <div class="hospital-header"><span style="font-size:14px">🏥</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="hospital-name${hospHasDocs(h)&&!h.name.trim()?' err':''}" type="text" placeholder="${hospHasDocs(h)&&!h.name.trim()?'⚠️ 병원명을 입력해주세요 (필수)':'병원명 (예: 삼성서울병원)'}" value="${escHtml(h.name)}" oninput="updateHospitalName(${m.id},${h.id},this.value,this)">${m.hospitals.length>1?`<button class="hospital-del" onclick="removeHospital(${m.id},${h.id})">✕</button>`:''}</div>
+        <div class="hospital-header"><span style="font-size:14px">🏥</span><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="hospital-name${hospHasDocs(h)&&!h.name.trim()?' err':''}" type="text" placeholder="${hospHasDocs(h)&&!h.name.trim()?'⚠️ 병원명을 입력해주세요 (필수)':'병원명 (예: 삼성서울병원)'}" value="${escHtml(h.name)}" oninput="updateHospitalName(${m.id},${h.id},this.value,this)">${m.hospitals.length>1?`<button class="hospital-del" onclick="askRemoveHospital(${m.id},${h.id})">✕</button>`:''}</div>
         <div style="margin-bottom:10px;">
           <div style="font-size:12.5px;font-weight:700;color:${h.visitType?'#0F2940':'#DC2626'};margin-bottom:6px;">${h.visitType?'신청 유형':'⚠️ 신청 유형을 선택해주세요 (필수)'}</div>
           <div style="display:flex;gap:6px;">
             <label style="flex:1;display:flex;align-items:center;gap:6px;padding:11px;background:${h.visitType==='new'?'#EFF6FF':'#fff'};border:2px solid ${h.visitType==='new'?'#3B82F6':'#E2E8F0'};border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:700;color:${h.visitType==='new'?'#1D4ED8':'#64748B'};box-shadow:${h.visitType==='new'?'0 2px 6px rgba(59,130,246,.2)':'none'};">
               <input type="checkbox" ${h.visitType==='new'?'checked':''} onchange="setVisitType(${m.id},${h.id},'new')" style="width:14px;height:14px;cursor:pointer;accent-color:#3B82F6;">
-              <span>🆕 최초신청<br><span style="font-size:11px;font-weight:500;color:#94A3B8;">진단서 필수</span></span>
+              <span>🆕 최초신청<br><span style="font-size:11px;font-weight:500;color:#94A3B8;">${submitType==='new'?'진단서 필수':'빠진 서류만'}</span></span>
             </label>
             <label style="flex:1;display:flex;align-items:center;gap:6px;padding:11px;background:${h.visitType==='revisit'?'#F0FDF4':'#fff'};border:2px solid ${h.visitType==='revisit'?'#10B981':'#E2E8F0'};border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:700;color:${h.visitType==='revisit'?'#166534':'#64748B'};box-shadow:${h.visitType==='revisit'?'0 2px 6px rgba(16,185,129,.2)':'none'};">
               <input type="checkbox" ${h.visitType==='revisit'?'checked':''} onchange="setVisitType(${m.id},${h.id},'revisit')" style="width:14px;height:14px;cursor:pointer;accent-color:#10B981;">
@@ -1316,7 +1345,7 @@ function render(){
         </div>
         <div class="doc-slots">${DOC_TYPES.map(dt=>{
           const docs=h.docs[dt.key],cnt=docs.length;
-          const isRequired=dt.key==='confirm'&&h.visitType==='new';
+          const isRequired=dt.key==='confirm'&&h.visitType==='new'&&submitType==='new'; // 누락서류는 빠진 서류만 내면 됨
           const isDimmed=dt.key==='confirm'&&h.visitType==='revisit';
           return`<div class="doc-slot ${cnt>0?'filled':(isRequired?'required-empty':'')}" style="${isDimmed?'opacity:.5;':''}">
           <div class="doc-icon">${dt.icon}</div>
@@ -1340,28 +1369,29 @@ function checkSubmit(){
       if(hCnt>0){
         if(!h.name.trim()&&ck.name==null)ck.name=h.id;
         if(!h.visitType&&ck.type==null)ck.type=h.id;
-        if(h.visitType==='new'){ck.anyNew=true;if(h.docs.confirm.length===0&&ck.conf==null)ck.conf=h.id}
+        if(h.visitType==='new'&&submitType==='new'){ck.anyNew=true;if(h.docs.confirm.length===0&&ck.conf==null)ck.conf=h.id}
         if(!h.name.trim()){allValid=false;errorMsg='병원명 미입력'}
         else if(!h.visitType){allValid=false;errorMsg='신청유형 미선택 병원 있음'}
-        else if(h.visitType==='new' && h.docs.confirm.length===0){allValid=false;errorMsg='진단서 미첨부 병원 있음'}
+        else if(submitType==='new' && h.visitType==='new' && h.docs.confirm.length===0){allValid=false;errorMsg='진단서 미첨부 병원 있음'}
       }
     }
   }
   // 사번/이름 미입력 시 빨간 안내
-  if(cnt>0&&(!empId||!empName)){
+  const idOk=/^\d{6}$/.test(empId);
+  if(cnt>0&&(!idOk||!empName)){
     allValid=false;
-    errorMsg=!empId&&!empName?'사번·이름 미입력':!empId?'사번 미입력':'이름 미입력';
+    errorMsg=!empId&&!empName?'사번·이름 미입력':!empId?'사번 미입력':!idOk?'사번은 숫자 6자리예요':'이름 미입력';
   }
   // 사번/이름 칸 시각적 강조
   const empIdEl=document.getElementById('empId'),empNameEl=document.getElementById('empName');
   if(empIdEl&&empNameEl){
-    if(cnt>0&&!empId){empIdEl.style.borderColor='#DC2626';empIdEl.style.background='#FEF2F2'}
+    if(cnt>0&&!idOk){empIdEl.style.borderColor='#DC2626';empIdEl.style.background='#FEF2F2'}
     else{empIdEl.style.borderColor='';empIdEl.style.background=''}
     if(cnt>0&&!empName){empNameEl.style.borderColor='#DC2626';empNameEl.style.background='#FEF2F2'}
     else{empNameEl.style.borderColor='';empNameEl.style.background=''}
   }
   renderChecklist(empId,empName,cnt,ck);
-  document.getElementById('submit-btn').disabled=submitBusy||!(empId&&empName&&cnt>0&&allValid);
+  document.getElementById('submit-btn').disabled=submitBusy||!(idOk&&empName&&cnt>0&&allValid);
   const tc=document.getElementById('total-count'),tn=document.getElementById('total-num');
   if(cnt>0){
     tc.classList.remove('hidden');tn.innerHTML=cnt+(allValid?'장':'장 <span style=color:#DC2626;font-weight:700>· '+errorMsg+'</span>');
@@ -1385,10 +1415,20 @@ function collectAllImages(){
     for(const h of m.hospitals)
       for(const dt of['confirm','receipt','detail'])
         for(const d of h.docs[dt])
-          all.push({img:d, memberLabel:m.label, hospitalName:(h.name||'').trim()||'병원미입력', docType:dtLabels[dt]});
+          all.push({img:d, memberLabel:m.label, hospitalName:(h.name||'').trim()||'병원미입력', visit:h.visitType==='new'?'최초신청':h.visitType==='revisit'?'재진':'', docType:dtLabels[dt]});
   return all;
 }
 
+// 상단 띠 글자가 사진 폭을 넘으면: 글자를 줄이고, 그래도 넘치면 병원명만 …로 줄임 (서류 종류는 항상 보이게)
+function fitBanner(ctx,maxW,size,memberLabel,hospitalName,tail){
+  const font=z=>{ctx.font='bold '+z+'px Apple SD Gothic Neo, Malgun Gothic, sans-serif'};
+  const make=n=>'[ '+memberLabel+' ]  '+n+'  |  '+tail;
+  font(size);let t=make(hospitalName);
+  while(size>22&&ctx.measureText(t).width>maxW){size--;font(size)}
+  let n=hospitalName;
+  while(n.length>1&&ctx.measureText(t).width>maxW){n=n.slice(0,-1);t=make(n+'…')}
+  return{text:t,size};
+}
 function stampBanner(imgData, memberLabel, hospitalName, docType, totalCount){
   return new Promise(async resolve=>{
     // 화질 고정: 긴 변 2000px, JPEG 90% — 배너를 얹으면서 한 번만 압축 (중복 압축 없음)
@@ -1408,10 +1448,9 @@ function stampBanner(imgData, memberLabel, hospitalName, docType, totalCount){
       ctx.fillStyle='#162D50';
       ctx.fillRect(0,0,canvas.width,bannerH);
       const fontSize=Math.max(28, Math.min(52, Math.round(canvas.width/18)));
-      ctx.font='bold '+fontSize+'px Apple SD Gothic Neo, Malgun Gothic, sans-serif';
+      const fit=fitBanner(ctx,canvas.width-48,fontSize,memberLabel,hospitalName,docType);
       ctx.fillStyle='#FFFFFF';
-      const text='[ '+memberLabel+' ]  '+hospitalName+'  |  '+docType;
-      ctx.fillText(text, 24, bannerH/2+fontSize/3);
+      ctx.fillText(fit.text, 24, bannerH/2+fit.size/3);
       ctx.fillStyle='#3B82F6';
       ctx.fillRect(0,bannerH,canvas.width,sepH);
       ctx.imageSmoothingQuality='high';
@@ -1468,7 +1507,7 @@ function renderChecklist(empId,empName,cnt,ck){
   const el=document.getElementById('check-chips');if(!el)return;
   const st=(okCond,active)=>okCond?'ok':(active?'bad':'wait');
   const chips=[
-    ['사번',st(!!empId,cnt>0),"jumpField('empId')"],
+    ['사번'+(empId&&!/^\d{6}$/.test(empId)?' 6자리':''),st(/^\d{6}$/.test(empId),cnt>0||!!empId),"jumpField('empId')"],
     ['이름',st(!!empName,cnt>0),"jumpField('empName')"],
     ['서류'+(cnt?' '+cnt+'장':''),cnt>0?'ok':'wait',"jumpFirstUpload()"],
     ['병원명',cnt===0?'wait':(ck.name!=null?'bad':'ok'),ck.name!=null?`jumpHospital(${ck.name},true)`:''],
@@ -1733,7 +1772,8 @@ function cropToCanvas(src,SW,SH,r){
 let camPhotoSettings=null;
 async function capturePhotoCanvas(r){
   // 폰 카메라의 '사진 찍기' 기능 사용. 단, 결과가 동영상 화면보다 해상도가 낮으면 쓰지 않음
-  if(camPhotoOff||typeof ImageCapture==='undefined'||!camTrack)return null;
+  // 아이폰은 takePhoto를 부르면 카메라가 꺼지고 화면이 까매짐 → 쓰지 않고 영상 화면을 그대로 저장
+  if(IS_IOS||camPhotoOff||typeof ImageCapture==='undefined'||!camTrack)return null;
   const timeout=ms=>new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms));
   try{
     const ic=new ImageCapture(camTrack);
@@ -1880,6 +1920,7 @@ function dragUp(e){
 // 폰에 아무것도 저장하지 않음: 최신 업데이트 날짜로부터 7일 동안만 알림 띠·주황 점 표시
 // ▶ 업데이트할 때 맨 위에 한 줄 추가 (d: 날짜, t: 내용, b: 알림 띠 문구)
 const UPDATES=[
+  {d:'2026-12-23',t:'📎 <b>누락서류</b>는 이제 빠진 서류만 첨부하면 보낼 수 있어요 · 아이폰 촬영을 더 안정적으로 고쳤어요 · 사번은 숫자 6자리로 확인해요',b:'<b>누락서류</b>는 빠진 서류만 보내면 돼요 · 아이폰 촬영도 개선했어요'},
   {d:'2026-12-11',t:'📷 <b>아이폰에서 카메라가 멈추거나 화면이 꺼지던 문제</b>를 고쳤어요 · 까맣게 찍힌 사진은 저장하지 않고 다시 찍도록 알려드려요',b:'아이폰 <b>카메라 멈춤 문제</b>를 고쳤어요'},
   {d:'2026-11-11',t:'▶ <b>사용방법</b> 버튼으로 움직이는 설명을 볼 수 있어요 · 병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요',b:'병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요'},
   {d:'2026-11-05',t:'⚠️ [전송]을 누르면 <b>SHRS 의료비 신청</b> 여부를 확인해요 — 이 앱은 서류 제출용이라 SHRS 신청을 따로 해야 해요',b:'이 앱은 <b>서류 제출용</b>이에요 · <b>SHRS 의료비 신청</b>도 꼭 해주세요'},
@@ -1940,7 +1981,7 @@ async function doSubmit(){
       for(let si=0;si<allItems.length;si++){
         txt.innerHTML='<span class="spinner-w"></span> 보정 중... ('+(si+1)+'/'+allItems.length+')';
         const item=allItems[si];
-        const st=await stampBanner(item.img,item.memberLabel,item.hospitalName,item.docType,allItems.length);
+        const st=await stampBanner(item.img,item.memberLabel,item.hospitalName,(item.visit?item.visit+'  |  ':'')+item.docType,allItems.length);
         if(!st)throw Object.assign(new Error('stamp'),{userMsg:'사진 '+(si+1)+'번을 읽지 못했어요. 그 사진을 지우고 다시 찍어주세요.'});
         stampedImages.push(st);
       }
@@ -1989,8 +2030,8 @@ async function doSubmit(){
       showStorageFull();
       txt.textContent='다시 전송하기';btn.disabled=false;checkSubmit();
     }else if(r.ok){
-      document.getElementById('complete-receipt').textContent=pendingPayload.submitId;
-      myPdf={blob:pendingPayload.blob,name:'MedicalClaim_'+pendingPayload.submitId+'.pdf'};
+      document.getElementById('complete-receipt').textContent=P.submitId;
+      myPdf={blob:P.blob,name:'MedicalClaim_'+P.submitId+'.pdf'};
       pendingPayload=null;
       document.getElementById('complete-name').textContent=empId+' '+empName;
       sentThisVisit++;resendNoted=false;
@@ -2010,7 +2051,7 @@ async function doSubmit(){
   }finally{submitBusy=false}
 }
 // 내용이 바뀌지 않았으면 이미 만든 PDF를 재사용 (재전송 시 동일 접수번호 유지)
-function payloadKey(empId,empName,items){return empId+'|'+empName+'|'+submitType+'|'+items.map(i=>i.img.id+':'+i.hospitalName+':'+i.docType+':'+i.memberLabel+':'+(i.img.ver||0)).join(',')}
+function payloadKey(empId,empName,items){return empId+'|'+empName+'|'+submitType+'|'+items.map(i=>i.img.id+':'+i.hospitalName+':'+i.visit+':'+i.docType+':'+i.memberLabel+':'+(i.img.ver||0)).join(',')}
 // 전송 크기: 약 30MB 이하는 한 번에, 그보다 크면 10MB(텍스트 기준) 조각으로
 // CHUNK(글자 수) = 10MB → 실제 7,864,320바이트 = 구글 이어 올리기 단위(256KB)의 30배. Apps Script의 CHUNK_BYTES와 반드시 같아야 함
 let SINGLE_MAX=40*1024*1024,CHUNK=10*1024*1024;
@@ -2109,7 +2150,7 @@ function howtoTab(t){
   document.getElementById('ht-t-app').classList.toggle('on',app);document.getElementById('ht-t-home').classList.toggle('on',!app);
   document.getElementById('ht-p-app').classList.toggle('hidden',!app);document.getElementById('ht-p-home').classList.toggle('hidden',app);
   if(app){htPaused=false;document.getElementById('ht-pause').textContent='⏸ 멈춤';howtoShow(0)}
-  else{htClear();try{const u=navigator.userAgent,k=/iPhone|iPad|iPod/i.test(u)?'hs-ios':/SamsungBrowser/i.test(u)?'hs-samsung':/Android/i.test(u)?'hs-chrome':'';['hs-chrome','hs-samsung','hs-ios'].forEach(i=>{document.getElementById(i).open=(i===k)})}catch(_){}}
+  else{htClear();try{const u=navigator.userAgent,k=/iPhone|iPad|iPod/i.test(u)?'hs-ios':/SamsungBrowser/i.test(u)?'hs-samsung':/Android/i.test(u)?'hs-chrome':'';['hs-chrome','hs-samsung','hs-ios'].forEach(i=>{const e=document.getElementById(i);if(e)e.open=(i===k)})}catch(_){}}
 }
 function openHowto(t){document.getElementById('howto-popup').classList.remove('hidden');howtoTab(t||'app')}
 function closeHowto(){htClear();document.getElementById('howto-popup').classList.add('hidden')}
@@ -2146,6 +2187,7 @@ window.addEventListener('popstate',()=>{
   // 열려 있는 창이 있으면 그 창만 닫음
   if(isOpen('howto-popup')){armBackGuard();closeHowto();return}
   if(isOpen('leave-popup')){closeLeave();armBackGuard();return}
+  if(isOpen('del-popup')){armBackGuard();closeDel(false);return}
   if(isOpen('cam-popup')){armBackGuard();closeGuideCamera();return}
   if(isOpen('guide-popup')){armBackGuard();closeGuide();return}
   if(isOpen('source-popup')){armBackGuard();closeSourcePicker();return}
@@ -2171,9 +2213,9 @@ function setupInputHandlers(){
   const empNameEl=document.getElementById('empName');
   if(!empIdEl||!empNameEl)return;
 
-  // 사번: 영숫자만 허용
+  // 사번: 숫자 6자리만 허용
   const handleEmpId=()=>{
-    empIdEl.value=empIdEl.value.replace(/[^a-zA-Z0-9]/g,'').slice(0,20);
+    empIdEl.value=empIdEl.value.replace(/[^0-9]/g,'').slice(0,6);
     checkSubmit();
   };
   ['input','change','keyup','blur','compositionend'].forEach(ev=>empIdEl.addEventListener(ev,handleEmpId));
