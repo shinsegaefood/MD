@@ -153,6 +153,7 @@ button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
 .sticky-bar{position:sticky;top:62px;z-index:90;background:linear-gradient(180deg,#fff,#F8FAFC);padding:10px 16px;box-shadow:0 4px 12px rgba(0,0,0,.06);border-bottom:1px solid #E2E8F0}
 .sticky-row{display:flex;gap:8px;align-items:center}
 .sticky-inp{flex:1;padding:8px 10px;font-size:16px;border:1.5px solid #E8ECF1;border-radius:9px;background:#fff;color:#1E293B;font-family:inherit;min-width:0}
+#empId::placeholder{font-size:13px}
 .sticky-type{display:flex;gap:4px;background:#F1F5F9;border-radius:9px;padding:2px}
 .sticky-type-btn{padding:7px 10px;font-size:12.5px;font-weight:700;color:#64748B;border:none;background:transparent;border-radius:7px;font-family:inherit;cursor:pointer;white-space:nowrap}
 .sticky-type-btn.active-new{background:#1D4ED8;color:#fff;box-shadow:0 1px 3px rgba(29,78,216,.3)}
@@ -392,7 +393,7 @@ button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
     </div>
     <div style="padding:14px 20px;display:flex;flex-direction:column;gap:8px;">
       <button onclick="pickSource('guide')" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;font-size:14px;font-weight:700;color:#047857;background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:12px;font-family:inherit;text-align:left;">
-        <span style="font-size:22px;">📷</span><div><div>카메라로 촬영</div><div style="font-size:11px;color:#94A3B8;font-weight:500;margin-top:2px;">안내선에 맞춰 · 여러 장 연속 촬영</div></div>
+        <span style="font-size:22px;">📷</span><div><div>카메라로 촬영</div><div id="src-cam-desc" style="font-size:11px;color:#94A3B8;font-weight:500;margin-top:2px;">안내선에 맞춰 · 여러 장 연속 촬영</div></div>
       </button>
       <button onclick="pickSource('gallery')" style="display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;font-size:14px;font-weight:700;color:#7C3AED;background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:12px;font-family:inherit;text-align:left;">
         <span style="font-size:22px;">📁</span><div><div>갤러리에서 선택</div><div style="font-size:11px;color:#94A3B8;font-weight:500;margin-top:2px;">여러 장 선택 가능</div></div>
@@ -1318,15 +1319,21 @@ setTimeout(()=>{
   }
 },500);
 
+// ═══ 아이폰 + 세부내역서: 폰 기본 카메라로 촬영 ═══
+// 아이폰은 앱 안 카메라가 1080p라 작은 글씨가 뭉개짐 → 글씨가 빽빽한 세부내역서만 기본 카메라(고화질) 사용
+let nativeReplace=null; // 확인 화면에서 '다시'를 누른 사진 (새 사진으로 교체)
+function useNative(type){return IS_IOS&&type==='detail'}
+function openNativeCamera(ctx,replace){pendingUpload={mid:ctx.mid,hid:ctx.hid,type:ctx.type};nativeReplace=replace||null;camReplaceDoc=null;lastSource='camera';document.getElementById('cameraInput').click()}
 function openSourcePicker(mid,hid,type){
   if(sentThisVisit>0&&!resendNoted){resendNoted=true;resendPick=[mid,hid,type];document.getElementById('resend-popup').classList.remove('hidden');return}
   pendingUpload={mid,hid,type};
   const tip=document.getElementById('shoot-tip');
   if(tip)tip.classList.toggle('hidden',type!=='detail');
+  const cd=document.getElementById('src-cam-desc');if(cd)cd.textContent=useNative(type)?'폰 카메라로 선명하게 · 한 장씩 촬영':'안내선에 맞춰 · 여러 장 연속 촬영';
   document.getElementById('source-popup').classList.remove('hidden');
 }
 function closeSourcePicker(){document.getElementById('source-popup').classList.add('hidden')}
-function pickSource(src){closeSourcePicker();lastSource=src;if(src==='guide'){openGuideCamera();return}if(src==='camera')document.getElementById('cameraInput').click();else document.getElementById('fileInput').click()}
+function pickSource(src){closeSourcePicker();nativeReplace=null;if(src==='guide'&&pendingUpload&&useNative(pendingUpload.type)){openNativeCamera(pendingUpload);return}lastSource=src;if(src==='guide'){openGuideCamera();return}if(src==='camera')document.getElementById('cameraInput').click();else document.getElementById('fileInput').click()}
 // ═══ A. 연속 촬영 — 기본 카메라로 1장 찍고 편집을 마치면 "한 장 더?" ═══
 let askMoreAfterEdit=null,lastSource='camera';
 const DOC_NAME={confirm:'진단서',receipt:'영수증',detail:'세부내역서'};
@@ -1339,7 +1346,7 @@ function afterEditPrompt(){
 }
 let moreCtx=null;
 function closeMorePrompt(){document.getElementById('more-popup').classList.add('hidden');moreCtx=null}
-function moreShoot(){const a=moreCtx;closeMorePrompt();if(!a)return;pendingUpload={mid:a.mid,hid:a.hid,type:a.type};lastSource='camera';document.getElementById('cameraInput').click()}
+function moreShoot(){const a=moreCtx;closeMorePrompt();if(a)openNativeCamera(a)}
 
 function triggerUpload(mid,hid,type){pendingUpload={mid,hid,type};document.getElementById('fileInput').click()}
 function triggerCamera(mid,hid,type){pendingUpload={mid,hid,type};document.getElementById('cameraInput').click()}
@@ -1352,6 +1359,7 @@ async function handleFileInput(input){
   const{mid,hid,type}=pendingUpload;
   const m=members.find(x=>x.id===mid);
   let firstAddedIdx=-1;const added=[];
+  const replace=lastSource==='camera'?nativeReplace:null;nativeReplace=null;
   if(m){
     const h=m.hospitals.find(x=>x.id===hid);
     if(h){
@@ -1362,8 +1370,15 @@ async function handleFileInput(input){
         if(!r){showToast('사진 한 장을 읽지 못했어요 · 다시 선택해주세요',2500);continue}
         // 세부내역서(가로 문서)를 갤러리에서 세로 사진으로 올리면 → 가로로 돌림
         // 방향: 촬영 버튼이 오른쪽인 자세(반시계로 눕힘) 기준. 틀리면 확인 화면에서 ↻
-        if(type==='detail'&&lastSource==='gallery'&&r.height>r.width){try{await rotateDoc(r,270)}catch(_){}}
+        if(type==='detail'&&(lastSource==='gallery'||useNative(type))&&r.height>r.width){try{await rotateDoc(r,270)}catch(_){}}
+        const at=replace?h.docs[type].indexOf(replace):-1;
+        if(at>=0){ // 다시 찍기: 같은 자리에 교체
+          h.docs[type].splice(at,1,r);freeDoc(replace);firstAddedIdx=at;
+          if(reviewCtx){const k=reviewCtx.items.indexOf(replace);if(k>=0)reviewCtx.items[k]=r}
+          continue;
+        }
         h.docs[type].push(r);added.push(r);
+        if(lastSource==='camera'&&reviewCtx&&reviewCtx.mid===mid&&reviewCtx.hid===hid&&reviewCtx.type===type)reviewCtx.items.push(r);
         if(firstAddedIdx===-1)firstAddedIdx=h.docs[type].length-1;
       }
       input.value='';
@@ -1375,7 +1390,7 @@ async function handleFileInput(input){
       }
       // (비상용) 기본 카메라 1장 촬영 시 바로 영역 편집 화면
       else if(files.length===1&&firstAddedIdx!==-1){
-        askMoreAfterEdit=lastSource==='camera'?{mid,hid,type}:null;
+        askMoreAfterEdit=lastSource==='camera'&&!replace?{mid,hid,type}:null;
         setTimeout(()=>openCropEditor(mid,hid,type,firstAddedIdx),350);
       }
       return;
@@ -1642,10 +1657,11 @@ function reviewEdit(i){const h=reviewH();if(!h)return;const idx=h.docs[reviewCtx
 function reviewDelete(i){const h=reviewH();if(!h)return;const idx=h.docs[reviewCtx.type].indexOf(reviewCtx.items[i]);if(idx>=0)removeDoc(reviewCtx.mid,reviewCtx.hid,reviewCtx.type,idx)}
 function reviewRetake(i){const d=reviewCtx&&reviewCtx.items[i];if(d)reviewRetakeDoc(d)}
 function reviewRetakeDoc(d){
+  if(useNative(reviewCtx.type)){openNativeCamera(reviewCtx,d);return}
   pendingUpload={mid:reviewCtx.mid,hid:reviewCtx.hid,type:reviewCtx.type};
   camReplaceDoc=d;lastSource='guide';openGuideCamera();
 }
-function reviewMore(){pendingUpload={mid:reviewCtx.mid,hid:reviewCtx.hid,type:reviewCtx.type};camReplaceDoc=null;lastSource='guide';openGuideCamera()}
+function reviewMore(){if(useNative(reviewCtx.type)){openNativeCamera(reviewCtx);return}pendingUpload={mid:reviewCtx.mid,hid:reviewCtx.hid,type:reviewCtx.type};camReplaceDoc=null;lastSource='guide';openGuideCamera()}
 
 // ═══ G. 안내선 촬영 (앱 안 카메라) — 영상은 폰 안에서만 처리, 어디에도 저장·전송 안 함 ═══
 let camStream=null,camTrack=null,camCtx=null,camChain=Promise.resolve(),camShots=0,camFocusIv=null,camTorchOn=false,camBusy=false;
@@ -1770,7 +1786,7 @@ function isBlackCanvas(c){
   }catch(_){return false}
 }
 function camError(msg){document.getElementById('cam-err-msg').innerHTML=msg;document.getElementById('cam-err').classList.remove('hidden')}
-function camFallbackNative(){const c=camCtx;closeGuideCamera(true);if(c){pendingUpload={mid:c.mid,hid:c.hid,type:c.type};lastSource='camera';document.getElementById('cameraInput').click()}}
+function camFallbackNative(){const c=camCtx;closeGuideCamera(true);if(c)openNativeCamera(c)}
 function stopCamStream(){
   stopTilt();
   if(camFocusIv){clearInterval(camFocusIv);camFocusIv=null}
@@ -1995,6 +2011,7 @@ function dragUp(e){
 // 폰에 아무것도 저장하지 않음: 최신 업데이트 날짜로부터 7일 동안만 알림 띠·주황 점 표시
 // ▶ 업데이트할 때 맨 위에 한 줄 추가 (d: 날짜, t: 내용, b: 알림 띠 문구)
 const UPDATES=[
+  {d:'2026-12-31',t:'📷 <b>아이폰 세부내역서</b>는 이제 폰 기본 카메라로 찍어요 · 작은 글씨가 훨씬 또렷해요 (한 장씩 찍고 [한 장 더 찍기])',b:'<b>아이폰 세부내역서</b>는 폰 카메라로 더 선명하게 찍어요'},
   {d:'2026-12-31',t:'🌗 사진 속 <b>그림자를 자동으로 밝게</b> 펴드려요 · 가장자리 글자가 잘렸으면 사진을 눌러 <b>모서리를 바깥으로 넓히면</b> 되살릴 수 있어요',b:'<b>그림자</b>는 자동으로 밝게 · 잘린 가장자리는 사진을 눌러 <b>되살릴 수 있어요</b>'},
   {d:'2026-12-23',t:'📎 <b>누락서류</b>는 이제 빠진 서류만 첨부하면 보낼 수 있어요 · 아이폰 촬영을 더 안정적으로 고쳤어요 · 사번은 숫자 6자리로 확인해요',b:'<b>누락서류</b>는 빠진 서류만 보내면 돼요 · 아이폰 촬영도 개선했어요'},
   {d:'2026-12-11',t:'📷 <b>아이폰에서 카메라가 멈추거나 화면이 꺼지던 문제</b>를 고쳤어요 · 까맣게 찍힌 사진은 저장하지 않고 다시 찍도록 알려드려요',b:'아이폰 <b>카메라 멈춤 문제</b>를 고쳤어요'},
@@ -2308,9 +2325,9 @@ function setupInputHandlers(){
 if(/\/test(\.html)?$/.test(location.pathname)){
   const t=document.createElement('div');t.id='test-badge';
   t.style.cssText='background:#EA580C;color:#fff;font-size:13px;font-weight:800;text-align:center;padding:9px 10px';
-  t.textContent='🧪 OCR 시험판입니다 · 실제 제출용이 아니에요';
+  t.textContent='🧪 OCR 시험판 2 (아이폰 선명 촬영) · 제출용 아님';
   document.getElementById('app').prepend(t);
-  const b=document.querySelector('.brand-sub');if(b){b.textContent='🧪 OCR 시험판';b.style.color='#FDBA74'}
+  const b=document.querySelector('.brand-sub');if(b){b.textContent='🧪 OCR 시험판 2';b.style.color='#FDBA74'}
 }
 // DOM 로딩 완료 후 핸들러 등록
 if(document.readyState==='loading'){
