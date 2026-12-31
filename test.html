@@ -1995,7 +1995,7 @@ function dragUp(e){
 // 폰에 아무것도 저장하지 않음: 최신 업데이트 날짜로부터 7일 동안만 알림 띠·주황 점 표시
 // ▶ 업데이트할 때 맨 위에 한 줄 추가 (d: 날짜, t: 내용, b: 알림 띠 문구)
 const UPDATES=[
-  {d:'2026-12-23',t:'🌗 사진 속 <b>그림자를 자동으로 밝게</b> 펴드려요 · 가장자리 글자가 잘렸으면 사진을 눌러 <b>모서리를 바깥으로 넓히면</b> 되살릴 수 있어요',b:'<b>그림자</b>는 자동으로 밝게 · 잘린 가장자리는 사진을 눌러 <b>되살릴 수 있어요</b>'},
+  {d:'2026-12-31',t:'🌗 사진 속 <b>그림자를 자동으로 밝게</b> 펴드려요 · 가장자리 글자가 잘렸으면 사진을 눌러 <b>모서리를 바깥으로 넓히면</b> 되살릴 수 있어요',b:'<b>그림자</b>는 자동으로 밝게 · 잘린 가장자리는 사진을 눌러 <b>되살릴 수 있어요</b>'},
   {d:'2026-12-23',t:'📎 <b>누락서류</b>는 이제 빠진 서류만 첨부하면 보낼 수 있어요 · 아이폰 촬영을 더 안정적으로 고쳤어요 · 사번은 숫자 6자리로 확인해요',b:'<b>누락서류</b>는 빠진 서류만 보내면 돼요 · 아이폰 촬영도 개선했어요'},
   {d:'2026-12-11',t:'📷 <b>아이폰에서 카메라가 멈추거나 화면이 꺼지던 문제</b>를 고쳤어요 · 까맣게 찍힌 사진은 저장하지 않고 다시 찍도록 알려드려요',b:'아이폰 <b>카메라 멈춤 문제</b>를 고쳤어요'},
   {d:'2026-11-11',t:'▶ <b>사용방법</b> 버튼으로 움직이는 설명을 볼 수 있어요 · 병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요',b:'병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요'},
@@ -2303,6 +2303,14 @@ function setupInputHandlers(){
     checkSubmit();
   };
   ['input','change','keyup','blur','compositionend'].forEach(ev=>empNameEl.addEventListener(ev,handleEmpName));
+}
+// ═══ 시험판 표시: 주소가 test.html일 때만 보임 (index.html로 올리면 자동으로 사라짐) ═══
+if(/\/test(\.html)?$/.test(location.pathname)){
+  const t=document.createElement('div');t.id='test-badge';
+  t.style.cssText='background:#EA580C;color:#fff;font-size:13px;font-weight:800;text-align:center;padding:9px 10px';
+  t.textContent='🧪 OCR 시험판입니다 · 실제 제출용이 아니에요';
+  document.getElementById('app').prepend(t);
+  const b=document.querySelector('.brand-sub');if(b){b.textContent='🧪 OCR 시험판';b.style.color='#FDBA74'}
 }
 // DOM 로딩 완료 후 핸들러 등록
 if(document.readyState==='loading'){
