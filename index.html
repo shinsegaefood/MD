@@ -153,6 +153,7 @@ button:active{transform:scale(.97)}button{font-family:inherit;cursor:pointer}
 .sticky-bar{position:sticky;top:62px;z-index:90;background:linear-gradient(180deg,#fff,#F8FAFC);padding:10px 16px;box-shadow:0 4px 12px rgba(0,0,0,.06);border-bottom:1px solid #E2E8F0}
 .sticky-row{display:flex;gap:8px;align-items:center}
 .sticky-inp{flex:1;padding:8px 10px;font-size:16px;border:1.5px solid #E8ECF1;border-radius:9px;background:#fff;color:#1E293B;font-family:inherit;min-width:0}
+#empId::placeholder{font-size:13px}
 .sticky-type{display:flex;gap:4px;background:#F1F5F9;border-radius:9px;padding:2px}
 .sticky-type-btn{padding:7px 10px;font-size:12.5px;font-weight:700;color:#64748B;border:none;background:transparent;border-radius:7px;font-family:inherit;cursor:pointer;white-space:nowrap}
 .sticky-type-btn.active-new{background:#1D4ED8;color:#fff;box-shadow:0 1px 3px rgba(29,78,216,.3)}
@@ -830,7 +831,64 @@ function setDocImg(d,n){
 }
 function freeDoc(d){if(!d)return;dropURL(d.original);if(d.processed!==d.original)dropURL(d.processed);d.original=null;d.processed=null}
 
-function applyScanEffect(canvas){const ctx=canvas.getContext('2d'),id=ctx.getImageData(0,0,canvas.width,canvas.height),d=id.data;for(let i=0;i<d.length;i+=4)for(let c=0;c<3;c++){let v=d[i+c];v=((v/255-0.5)*1.15+0.5)*255+0;d[i+c]=Math.max(0,Math.min(255,v))}ctx.putImageData(id,0,0)}
+// ═══ 그림자 보정: 종이 바탕의 밝기 지도를 만들어 어두운 곳만 밝게 (글자·도장 색은 유지) ═══
+function flattenShadow(canvas){
+  const W=canvas.width,H=canvas.height,sc=Math.min(1,300/Math.max(W,H));
+  const w=Math.max(2,Math.round(W*sc)),h=Math.max(2,Math.round(H*sc));
+  const t=document.createElement('canvas');t.width=w;t.height=h;
+  const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(canvas,0,0,w,h);
+  const td=tx.getImageData(0,0,w,h).data;t.width=0;t.height=0;
+  let g=new Float32Array(w*h);
+  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=td[j]*.299+td[j+1]*.587+td[j+2]*.114;
+  // 가로·세로로 한 번씩: max=글자를 지우고 바탕만 남김, 평균=부드럽게
+  const pass=(src,r,horiz,isMax)=>{
+    const o=new Float32Array(src.length);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      let m=0,n=0;const p=horiz?x:y,L=horiz?w:h;
+      for(let k=Math.max(0,p-r);k<=Math.min(L-1,p+r);k++){const v=horiz?src[y*w+k]:src[k*w+x];if(isMax){if(v>m)m=v}else{m+=v;n++}}
+      o[y*w+x]=isMax?m:m/n;
+    }
+    return o;
+  };
+  g=pass(pass(g,5,true,true),5,false,true);
+  for(let k=0;k<2;k++)g=pass(pass(g,5,true,false),5,false,false);
+  // 밝히기 배율: 바탕을 245까지, 최대 2.2배 (이미 밝은 곳은 그대로)
+  for(let i=0;i<g.length;i++)g[i]=Math.max(1,Math.min(2.2,245/Math.max(1,g[i])));
+  const x0=new Int32Array(W),fx=new Float32Array(W);
+  for(let x=0;x<W;x++){const u=Math.max(0,Math.min(w-1.001,(x+.5)*w/W-.5));x0[x]=u|0;fx[x]=u-x0[x]}
+  const ctx=canvas.getContext('2d'),BAND=256; // 띠로 나눠 처리 → 메모리 절약
+  for(let by=0;by<H;by+=BAND){
+    const bh=Math.min(BAND,H-by),id=ctx.getImageData(0,by,W,bh),d=id.data;
+    for(let y=0,i=0;y<bh;y++){
+      const v=Math.max(0,Math.min(h-1.001,(by+y+.5)*h/H-.5)),yy=v|0,fy=v-yy,r0=yy*w,r1=r0+w;
+      for(let x=0;x<W;x++,i+=4){
+        const a=x0[x],f=fx[x];
+        const k=(g[r0+a]*(1-f)+g[r0+a+1]*f)*(1-fy)+(g[r1+a]*(1-f)+g[r1+a+1]*f)*fy;
+        // 흰색 기준으로 살짝 진하게 → 연한 글씨도 날아가지 않음
+        d[i]=255-(255-Math.min(255,d[i]*k))*1.12;
+        d[i+1]=255-(255-Math.min(255,d[i+1]*k))*1.12;
+        d[i+2]=255-(255-Math.min(255,d[i+2]*k))*1.12;
+      }
+    }
+    ctx.putImageData(id,0,by);
+  }
+}
+// 보정: 선명하게 → 그림자 펴기. 실패해도 사진은 그대로 사용
+function enhanceCanvas(c,sharpen){
+  if(sharpen){try{sharpenCanvas(c,sharpen)}catch(_){}}
+  try{flattenShadow(c)}catch(e){console.log('그림자 보정 실패:',e)}
+}
+// 안내선 위치(0~1 비율)를 사진과 함께 회전
+function rotRect(r,deg){
+  if(!r||!deg)return r||null;
+  if(deg===90)return{x:1-r.y-r.h,y:r.x,w:r.h,h:r.w};
+  if(deg===270)return{x:r.y,y:1-r.x-r.w,w:r.h,h:r.w};
+  return{x:1-r.x-r.w,y:1-r.y-r.h,w:r.w,h:r.h};
+}
+function cutRect(src,W,H,r){
+  const x=r?Math.round(r.x*W):0,y=r?Math.round(r.y*H):0,w=r?Math.round(r.w*W):W,h=r?Math.round(r.h*H):H;
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);return c;
+}
 
 /* ═══ 방향 판별 ═══ */
 
@@ -858,19 +916,22 @@ function processImage(file,opts){
       img.onerror=()=>{URL.revokeObjectURL(src);resolve(null)};
       img.onload=async()=>{
         // 방향은 브라우저가 EXIF대로 이미 맞춰 줌. 필요하면 편집 화면에서 직접 회전.
-        const MAX=2400;let w=img.width,h=img.height;
+        // original = 보정 전 전체(안내선 밖 여유 포함), processed = 안내선 안쪽만 보정한 것
+        const MAX=opts.guide?CAM_MAX:2400;let w=img.width,h=img.height;
         if(w>MAX||h>MAX){const s=MAX/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
-        const c=document.createElement('canvas');c.width=w;c.height=h;
+        let c=document.createElement('canvas');c.width=w;c.height=h;
         const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,w,h);
         URL.revokeObjectURL(src);img.removeAttribute('src');
+        let original=null,processed=null;
+        try{original=await canvasToURL(c,0.93)}catch(_){}
+        if(opts.guide){const g=cutRect(c,w,h,opts.guide);c.width=0;c.height=0;c=g}
         let blurScore=99;
         try{blurScore=sharpnessScore(c)}catch(_){}
-        if(opts.sharpen){try{sharpenCanvas(c,opts.sharpen)}catch(_){}}
-        applyScanEffect(c);
-        let processed=null;try{processed=await canvasToURL(c,0.95)}catch(_){}
+        enhanceCanvas(c,opts.sharpen);
+        try{processed=await canvasToURL(c,0.95)}catch(_){}
         const fw=c.width,fh=c.height;c.width=0;c.height=0;
-        if(!processed){resolve(null);return}
-        resolve({id:Date.now()+Math.random(),ver:0,original:processed,processed,width:fw,height:fh,scanned:false,autoRot:0,blurScore,blurry:blurScore<BLUR_THRESHOLD});
+        if(!processed||!original){dropURL(original);dropURL(processed);resolve(null);return}
+        resolve({id:Date.now()+Math.random(),ver:0,original,processed,guide:opts.guide||null,sharpen:opts.sharpen||0,width:fw,height:fh,scanned:false,autoRot:0,blurScore,blurry:blurScore<BLUR_THRESHOLD});
       };
       img.src=src;
     }
@@ -957,6 +1018,7 @@ function openCropEditor(mid,hid,type,idx){
   // 이전에 편집한 적이 있으면 편집본을 다시 보여줌 (사용자가 했던 크롭 유지)
   // 처음 편집이면 원본을 보여줌
   const sourceImg = d.manuallyEdited ? d.processed : d.original;
+  cropCtx.raw=!d.manuallyEdited;cropCtx.sharpen=d.sharpen||0; // raw: 보정 전 사진을 편집 중
   const img=new Image();
   img.onload=()=>{
     cropCtx.img=img;
@@ -965,14 +1027,14 @@ function openCropEditor(mid,hid,type,idx){
       requestAnimationFrame(()=>{
         cropCtx.selIdx=-1;
         const nl=document.getElementById('nudge-label');if(nl)nl.textContent='모서리를 눌러 선택하세요';
-        resetToFull();   // 전체 영역 유지 — 필요하면 직원이 직접 좁힌다
+        if(cropCtx.raw&&d.guide)cornersFromGuide(d.guide);else resetToFull(); // 촬영 사진은 안내선 위치에서 시작, 바깥 여유는 넓힐 수 있음
         const hint=document.getElementById('rot-hint');
         if(hint){
           if(d.blurry){
             hint.textContent='⚠ 사진이 흐립니다 · 글자가 안 보이면 아래 "다시 찍기"를 눌러주세요';
             hint.style.color='#FCA5A5';
           }else{
-            hint.textContent='배경이 많이 보이면 네 모서리를 서류에 맞춰주세요';
+            hint.textContent=cropCtx.raw&&d.guide?'글자가 잘렸으면 모서리를 바깥으로 넓혀주세요':'배경이 많이 보이면 네 모서리를 서류에 맞춰주세요';
             hint.style.color='#CBD5E1';
           }
         }
@@ -1002,6 +1064,11 @@ function closeCropEditor(){
   const cc=document.getElementById('crop-canvas');if(cc){cc.width=1;cc.height=1}
 }
 
+function cornersFromGuide(g){
+  const W=cropCtx.img.width,H=cropCtx.img.height,x0=g.x*W,y0=g.y*H,x1=(g.x+g.w)*W,y1=(g.y+g.h)*H;
+  cropCtx.corners=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+  drawCrop();
+}
 function resetToFull(){
   if(!cropCtx.img)return;
   const w=cropCtx.img.width,h=cropCtx.img.height;
@@ -1022,7 +1089,7 @@ function rotateCropImage(){
   tmpCanvas.toBlob(bl=>{
     tmpCanvas.width=0;tmpCanvas.height=0;if(!bl)return;
     const u=URL.createObjectURL(bl),newImg=new Image();
-    newImg.onload=()=>{if(cropCtx.tmpURL)URL.revokeObjectURL(cropCtx.tmpURL);cropCtx.tmpURL=u;cropCtx.img=newImg;resetToFull()};
+    newImg.onload=()=>{if(cropCtx.tmpURL)URL.revokeObjectURL(cropCtx.tmpURL);cropCtx.tmpURL=u;const oh=cropCtx.img.height,o=cropCtx.corners;cropCtx.img=newImg;cropCtx.corners=[o[3],o[0],o[1],o[2]].map(p=>({x:oh-p.y,y:p.x}));setSel(-1)};
     newImg.onerror=()=>URL.revokeObjectURL(u);
     newImg.src=u;
   },'image/jpeg',0.95);
@@ -1195,7 +1262,8 @@ async function applyCrop(){
       outCanvas.width=outW;outCanvas.height=outH;
       outCanvas.getContext('2d').drawImage(cropCtx.img,minX,minY,outW,outH,0,0,outW,outH);
     }
-    // 대비 보정은 첨부할 때 이미 한 번 했음 → 여기서 또 하면 연한 글씨·도장이 날아가므로 하지 않음
+    // 보정 전 사진에서 잘랐을 때만 보정 (이미 보정된 사진에 또 하면 연한 글씨·도장이 날아감)
+    if(cropCtx.raw)enhanceCanvas(outCanvas,cropCtx.sharpen);
     const processed=await canvasToURL(outCanvas,0.95);
     const m=members.find(x=>x.id===cropCtx.mid);
     if(m){
@@ -1224,12 +1292,14 @@ function useOriginal(){
   if(!d)return;
   // 원본 이미지 다시 로드
   const img=new Image();
-  img.onload=()=>{
-    cropCtx.img=img;
-    setDocImg(d,{processed:d.original}); // 원본 그대로 (다시 압축하지 않음)
-    d.width=img.width;d.height=img.height;
-    d.scanned=false;
-    d.manuallyEdited=false; // 다음 편집 시 원본 기준으로 시작
+  img.onload=async()=>{
+    // 처음 찍은 상태로: 보정 전 사진에서 안내선 안쪽을 다시 만들어 보정
+    try{
+      const c=cutRect(img,img.width,img.height,d.guide);enhanceCanvas(c,d.sharpen);
+      const u=await canvasToURL(c,0.95);
+      setDocImg(d,{processed:u});d.width=c.width;d.height=c.height;c.width=0;c.height=0;
+      d.scanned=false;d.manuallyEdited=false;
+    }catch(e){showToast('되돌리지 못했어요 · 다시 시도해주세요',2500);return}
     closeCropEditor();render();checkSubmit();
   };
   img.src=d.original;
@@ -1415,7 +1485,7 @@ function collectAllImages(){
     for(const h of m.hospitals)
       for(const dt of['confirm','receipt','detail'])
         for(const d of h.docs[dt])
-          all.push({img:d, memberLabel:m.label, hospitalName:(h.name||'').trim()||'병원미입력', visit:h.visitType==='new'?'최초신청':h.visitType==='revisit'?'재진':'', docType:dtLabels[dt]});
+          all.push({img:d, memberLabel:m.label, hospitalName:(h.name||'').trim()||'병원미입력', visit:h.visitType==='new'?'최초신청':h.visitType==='revisit'?'재진':'', docType:dtLabels[dt], kind:dt});
   return all;
 }
 
@@ -1467,7 +1537,7 @@ function stampBanner(imgData, memberLabel, hospitalName, docType, totalCount){
   });
 }
 
-function buildPDF(imgs,empId,empName){const parts=[];let offset=0;const offsets={};function w(s){const b=strToBytes(s);parts.push(b);offset+=b.length}function wb(b){parts.push(b);offset+=b.length}function mark(n){offsets[n]=offset}const N=imgs.length,A4W=595.28,A4H=841.89;w("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");mark(1);w(`1 0 obj\n<< /Title (${empId}_${empName}) /Creator (MediScan) >>\nendobj\n`);mark(2);w("2 0 obj\n<< /Type /Catalog /Pages 3 0 R >>\nendobj\n");mark(3);w(`3 0 obj\n<< /Type /Pages /Kids [${imgs.map((_,i)=>(4+i*3)+" 0 R").join(" ")}] /Count ${N} >>\nendobj\n`);for(let i=0;i<N;i++){const img=imgs[i],po=4+i*3,co=5+i*3,io=6+i*3;const M=10;const sc=Math.min((A4W-2*M)/img.w,(A4H-2*M)/img.h);const dw=img.w*sc,dh=img.h*sc;const pageW=dw+2*M,pageH=dh+2*M;const x=M,y=M;const cs=`q\n${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im Do\nQ\n`;const csB=strToBytes(cs);mark(po);w(`${po} 0 obj\n<< /Type /Page /Parent 3 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Contents ${co} 0 R /Resources << /XObject << /Im ${io} 0 R >> >> >>\nendobj\n`);mark(co);w(`${co} 0 obj\n<< /Length ${csB.length} >>\nstream\n`);wb(csB);w("\nendstream\nendobj\n");mark(io);w(`${io} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.jpeg.length} >>\nstream\n`);wb(img.jpeg);w("\nendstream\nendobj\n")}const tot=3+N*3,xo=offset;w(`xref\n0 ${tot+1}\n`);w("0000000000 65535 f \n");for(let i=1;i<=tot;i++)w(`${String(offsets[i]||0).padStart(10,'0')} 00000 n \n`);w(`trailer\n<< /Size ${tot+1} /Root 2 0 R /Info 1 0 R >>\nstartxref\n${xo}\n%%EOF`);let total=0;parts.forEach(p=>total+=p.length);const out=new Uint8Array(total);let pos=0;for(const p of parts){out.set(p,pos);pos+=p.length}return out}
+function buildPDF(imgs,empId,empName){const parts=[];let offset=0;const offsets={};function w(s){const b=strToBytes(s);parts.push(b);offset+=b.length}function wb(b){parts.push(b);offset+=b.length}function mark(n){offsets[n]=offset}const N=imgs.length,A4W=595.28,A4H=841.89;w("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");mark(1);w(`1 0 obj\n<< /Title (${empId}_${empName}) /Creator (MediScan) /Keywords (MediScan;pages=${imgs.map(p=>p.kind||'unknown').join(',')}) >>\nendobj\n`);mark(2);w("2 0 obj\n<< /Type /Catalog /Pages 3 0 R >>\nendobj\n");mark(3);w(`3 0 obj\n<< /Type /Pages /Kids [${imgs.map((_,i)=>(4+i*3)+" 0 R").join(" ")}] /Count ${N} >>\nendobj\n`);for(let i=0;i<N;i++){const img=imgs[i],po=4+i*3,co=5+i*3,io=6+i*3;const M=10;const sc=Math.min((A4W-2*M)/img.w,(A4H-2*M)/img.h);const dw=img.w*sc,dh=img.h*sc;const pageW=dw+2*M,pageH=dh+2*M;const x=M,y=M;const cs=`q\n${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im Do\nQ\n`;const csB=strToBytes(cs);mark(po);w(`${po} 0 obj\n<< /Type /Page /Parent 3 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Contents ${co} 0 R /Resources << /XObject << /Im ${io} 0 R >> >> >>\nendobj\n`);mark(co);w(`${co} 0 obj\n<< /Length ${csB.length} >>\nstream\n`);wb(csB);w("\nendstream\nendobj\n");mark(io);w(`${io} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.jpeg.length} >>\nstream\n`);wb(img.jpeg);w("\nendstream\nendobj\n")}const tot=3+N*3,xo=offset;w(`xref\n0 ${tot+1}\n`);w("0000000000 65535 f \n");for(let i=1;i<=tot;i++)w(`${String(offsets[i]||0).padStart(10,'0')} 00000 n \n`);w(`trailer\n<< /Size ${tot+1} /Root 2 0 R /Info 1 0 R >>\nstartxref\n${xo}\n%%EOF`);let total=0;parts.forEach(p=>total+=p.length);const out=new Uint8Array(total);let pos=0;for(const p of parts){out.set(p,pos);pos+=p.length}return out}
 
 function handleSubmit(){
   if(submitBusy)return;
@@ -1553,9 +1623,9 @@ function rotateDataUrl(src,deg){
 }
 async function rotateDoc(d,deg){
   const r=await rotateDataUrl(d.processed,deg);if(!r)return;
-  let orig=r.u;
-  if(d.original&&d.original!==d.processed){const o=await rotateDataUrl(d.original,deg);if(o)orig=o.u}
-  setDocImg(d,{original:orig,processed:r.u});d.width=r.w;d.height=r.h;
+  let orig=r.u,guide=null;
+  if(d.original&&d.original!==d.processed){const o=await rotateDataUrl(d.original,deg);if(!o){dropURL(r.u);return}orig=o.u;guide=rotRect(d.guide,deg||90)}
+  setDocImg(d,{original:orig,processed:r.u});d.guide=guide;d.width=r.w;d.height=r.h;
 }
 let rotating=false;
 async function reviewRotate(i){
@@ -1761,10 +1831,16 @@ function guideRectNorm(v){
   if(!(x1-x0>0.1&&y1-y0>0.1))return{x:0,y:0,w:1,h:1,va:vw/vh,vw,vh};
   return{x:x0,y:y0,w:x1-x0,h:y1-y0,va:vw/vh,vw,vh};
 }
+// 안내선 밖으로 사방 8% 여유를 더한 영역 + 그 안에서 안내선의 위치(inner)
+const CAM_PAD=0.08,CAM_MAX=2784; // 2784 = 2400 × 1.16 (여유가 붙어도 서류 해상도는 그대로)
+function padRect(r){
+  const x0=Math.max(0,r.x-r.w*CAM_PAD),y0=Math.max(0,r.y-r.h*CAM_PAD),x1=Math.min(1,r.x+r.w*(1+CAM_PAD)),y1=Math.min(1,r.y+r.h*(1+CAM_PAD)),w=x1-x0,h=y1-y0;
+  return{...r,x:x0,y:y0,w,h,inner:{x:(r.x-x0)/w,y:(r.y-y0)/h,w:r.w/w,h:r.h/h}};
+}
 function cropToCanvas(src,SW,SH,r){
-  // src 안에서 r(정규화) 영역을 잘라 긴 변 2400px 이하로
+  // src 안에서 r(정규화) 영역을 잘라 긴 변 CAM_MAX 이하로
   let sx=r.x*SW,sy=r.y*SH,sw=r.w*SW,sh=r.h*SH;
-  const s=Math.min(1,2400/Math.max(sw,sh));
+  const s=Math.min(1,CAM_MAX/Math.max(sw,sh));
   const c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);
   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
   return c;
@@ -1808,8 +1884,8 @@ async function camShoot(){
   camBusy=true;
   const fl=document.getElementById('cam-flash');fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .3s';fl.style.opacity='0'});
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
-  const r=guideRectNorm(v);
-  const rot=computeRot(); // 가로 문서 모드 + 초록 띠 위치 기준
+  const r=padRect(guideRectNorm(v));
+  const rot=computeRot(),guide=rotRect(r.inner,rot); // 가로 문서 모드 + 초록 띠 위치 기준
   const ctx=camCtx,replace=ctx.replace;
   if(replace)ctx.replace=null; // 다시 찍기는 한 장만 교체
   setShutterBusy(true);
@@ -1831,7 +1907,7 @@ async function camShoot(){
     if(!blob)return;
     // 영상 캡처는 원래 무르니 조금 더, 사진 모드는 아주 약하게만 선명 보정
     const sharpen=fromPhoto?0.12:0.25;
-    camChain=camChain.then(()=>processImage(blob,{sharpen})).then(res=>{
+    camChain=camChain.then(()=>processImage(blob,{sharpen,guide})).then(res=>{
       const m=members.find(x=>x.id===ctx.mid);const h=m&&m.hospitals.find(x=>x.id===ctx.hid);
       if(!h||!res)return;
       const arr=h.docs[ctx.type],at=replace?arr.indexOf(replace):-1;
@@ -1920,6 +1996,7 @@ function dragUp(e){
 // 폰에 아무것도 저장하지 않음: 최신 업데이트 날짜로부터 7일 동안만 알림 띠·주황 점 표시
 // ▶ 업데이트할 때 맨 위에 한 줄 추가 (d: 날짜, t: 내용, b: 알림 띠 문구)
 const UPDATES=[
+  {d:'2026-12-31',t:'🌗 사진 속 <b>그림자를 자동으로 밝게</b> 펴드려요 · 가장자리 글자가 잘렸으면 사진을 눌러 <b>모서리를 바깥으로 넓히면</b> 되살릴 수 있어요',b:'<b>그림자</b>는 자동으로 밝게 · 잘린 가장자리는 사진을 눌러 <b>되살릴 수 있어요</b>'},
   {d:'2026-12-23',t:'📎 <b>누락서류</b>는 이제 빠진 서류만 첨부하면 보낼 수 있어요 · 아이폰 촬영을 더 안정적으로 고쳤어요 · 사번은 숫자 6자리로 확인해요',b:'<b>누락서류</b>는 빠진 서류만 보내면 돼요 · 아이폰 촬영도 개선했어요'},
   {d:'2026-12-11',t:'📷 <b>아이폰에서 카메라가 멈추거나 화면이 꺼지던 문제</b>를 고쳤어요 · 까맣게 찍힌 사진은 저장하지 않고 다시 찍도록 알려드려요',b:'아이폰 <b>카메라 멈춤 문제</b>를 고쳤어요'},
   {d:'2026-11-11',t:'▶ <b>사용방법</b> 버튼으로 움직이는 설명을 볼 수 있어요 · 병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요',b:'병원이 여러 곳이면 <b>+ 병원 추가</b>로 <b>한 번에</b> 보내주세요'},
@@ -1983,9 +2060,10 @@ async function doSubmit(){
         const item=allItems[si];
         const st=await stampBanner(item.img,item.memberLabel,item.hospitalName,(item.visit?item.visit+'  |  ':'')+item.docType,allItems.length);
         if(!st)throw Object.assign(new Error('stamp'),{userMsg:'사진 '+(si+1)+'번을 읽지 못했어요. 그 사진을 지우고 다시 찍어주세요.'});
+        st.kind=item.kind; // 쪽별 서류 종류 (담당자 추출기용)
         stampedImages.push(st);
       }
-      const pdfImages=stampedImages.map(img=>({jpeg:img.jpeg,w:img.width,h:img.height}));stampedImages.length=0;
+      const pdfImages=stampedImages.map(img=>({jpeg:img.jpeg,w:img.width,h:img.height,kind:img.kind}));stampedImages.length=0;
       const pdfBytes=buildPDF(pdfImages,empId,empName);
       // 이어 올리기로 사실상 제한 없음. 폰 메모리 보호용 상한(약 280MB, 300장 이상)만 둠
       if(pdfBytes.length>280*1024*1024){
@@ -2226,6 +2304,14 @@ function setupInputHandlers(){
     checkSubmit();
   };
   ['input','change','keyup','blur','compositionend'].forEach(ev=>empNameEl.addEventListener(ev,handleEmpName));
+}
+// ═══ 시험판 표시: 주소가 test.html일 때만 보임 (index.html로 올리면 자동으로 사라짐) ═══
+if(/\/test(\.html)?$/.test(location.pathname)){
+  const t=document.createElement('div');t.id='test-badge';
+  t.style.cssText='background:#EA580C;color:#fff;font-size:13px;font-weight:800;text-align:center;padding:9px 10px';
+  t.textContent='🧪 OCR 시험판입니다 · 실제 제출용이 아니에요';
+  document.getElementById('app').prepend(t);
+  const b=document.querySelector('.brand-sub');if(b){b.textContent='🧪 OCR 시험판';b.style.color='#FDBA74'}
 }
 // DOM 로딩 완료 후 핸들러 등록
 if(document.readyState==='loading'){
